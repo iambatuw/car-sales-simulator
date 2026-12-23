@@ -187,6 +187,7 @@ namespace Kiyi
             ignoreLook=.11f;
             if(page==Page.Walk)
             {
+                atComputer=false;
                 partner=null;
                 if(driving==null) FootCamera();
                 else Follow(1);
@@ -301,7 +302,7 @@ namespace Kiyi
                 case Page.Reset: Show(confirmFrom);break;
                 case Page.Report: Show(reportFrom);break;
                 case Page.ConfirmSale: Show(Page.Customer);break;
-                case Page.Desktop: atComputer=false;Show(Page.Walk);break;
+                case Page.Desktop: LeaveDesk();break;
                 case Page.Office: case Page.Stock: Show(atComputer?Page.Desktop:Page.Walk);break;
                 case Page.PaintShop: Show(Page.Shop);break;
                 case Page.Shop: case Page.Ledger: case Page.Day: browse=0;Show(Page.Desktop);break;
@@ -313,6 +314,16 @@ namespace Kiyi
             }
         }
 
+        bool AtDesk => atComputer && ScreenMode is Page.Desktop or Page.Office or Page.Stock
+            or Page.Shop or Page.Day or Page.Ledger or Page.Car or Page.Buy or Page.Report
+            or Page.Properties or Page.PaintShop;
+
+        void LeaveDesk()
+        {
+            browse=0;
+            Show(Page.Walk);
+        }
+
         partial void TickPlay(float dt)
         {
             if(ui==null) return;
@@ -320,7 +331,8 @@ namespace Kiyi
             UpdateFocus();
             if(hintTime>0 && (hintTime-=dt)<=0 && toast) toast.gameObject.SetActive(false);
             ignoreLook=Mathf.Max(0,ignoreLook-dt);
-            if(keys.Hit(Key.Back)) Back();
+            if(AtDesk && keys.Hit(Key.Use)) LeaveDesk();
+            else if(keys.Hit(Key.Back)) Back();
             else if(ScreenMode==Page.Title)
             {
                 TitleCamera();

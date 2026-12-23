@@ -79,8 +79,8 @@ namespace Kiyi
                 {
                     best=machine;
                     action=ActionPoint.Computer;
-                    prompt="Masaüstünü aç";
-                    nearbyKeys=Position.z>TownMap.Desk(shop).z ? "Uygulamaya bak ve sol tıkla" : "Monitör koltuğa dönük";
+                    prompt="Bilgisayara otur";
+                    nearbyKeys=Position.z>TownMap.Desk(shop).z ? "Ekrana sol tıklayabilirsin" : "";
                 }
                 float closest=99;
                 foreach(var item in Actors.vehicles)
@@ -128,8 +128,8 @@ namespace Kiyi
                 }
                 else if(Mathf.Abs(local.x)<14 && local.z<10)
                 {
-                    if(i==TownMap.Wash) { action=ActionPoint.Wash; prompt="Oto yıkama"; }
-                    else if(i==TownMap.Service) { action=ActionPoint.Service; prompt="Modifiye ve servis"; }
+                    if(i==TownMap.Wash) { action=ActionPoint.Wash; prompt=TownMap.Places[i]; }
+                    else if(i==TownMap.Service) { action=ActionPoint.Service; prompt=TownMap.Places[i]; }
                     else {action=ActionPoint.Race; prompt="Liman yarışı"; }
                 }
                 break;

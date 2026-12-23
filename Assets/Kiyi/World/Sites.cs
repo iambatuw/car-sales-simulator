@@ -95,7 +95,8 @@ namespace Kiyi
             else if(index<5) Villa(index,game.Owns(index));
             else if(index==TownMap.Market) Market(game.MarketOpen);
             else if(index==TownMap.Race) Race();
-            else Workshop(index==TownMap.Wash,t);
+            else if(index==TownMap.Wash) KopukShop(t);
+            else PistonShop(t);
             s.Finish();
             if(index<3)
             {

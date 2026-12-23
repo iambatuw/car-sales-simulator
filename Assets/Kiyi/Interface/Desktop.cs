@@ -32,7 +32,6 @@ namespace Kiyi
             PaintDesktop(rect,false);
         }
 
-        // Looking directly at a shortcut opens its app. A click beside it opens the desktop.
         bool ClickMonitor()
         {
             var direction=View.transform.forward;
@@ -43,12 +42,6 @@ namespace Kiyi
             var hit=origin+t*direction;
             var pixel=new Vector2(720-hit.x*1000,405-hit.y*1000);
             if(!new Rect(0,0,1440,810).Contains(pixel))return false;
-            for(int index=0;index<apps.Length;index++)
-            {
-                if(!Shortcut(index).Contains(pixel))continue;
-                OpenOffice(apps[index].page);
-                return true;
-            }
             OpenOffice(Page.Desktop);
             return true;
         }
@@ -99,7 +92,8 @@ namespace Kiyi
             ui.Txt(p,TownMap.Places[Game.activeShop],184,749,328,54,23,White,Bold);
             ui.Txt(p,Business.Money(Game.cash),510,749,348,54,24,Gold,Bold,MiddleRight);
             ui.Txt(p,Game.Weekday+"   "+Game.Clock,870,749,298,54,21,White,Bold,MiddleRight);
-            ui.Btn(p,"Masadan kalk",1206,754,212,46,Back,Graphite,White,Symbol.Back,18);
+            ui.Btn(p,"      Masadan kalk",1206,754,212,46,LeaveDesk,Graphite,White,size:18);
+            ui.Key(p,"E",1221,762);
         }
     }
 }

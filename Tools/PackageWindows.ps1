@@ -20,6 +20,7 @@ New-Item -ItemType Directory -Force -Path $licenseDir | Out-Null
 Copy-Item (Join-Path $project 'Assets/Kiyi/*-OFL.txt') -Destination $licenseDir
 $guide = ([IO.File]::ReadAllText((Join-Path $project 'README.md')) -split '(?m)^## Geliştirme',2)[0]
 $guide = ($guide -replace '(?m)^!\[.*$','' -replace '\*\*|`','').Trim()
+$guide = $guide -replace '\[([^\]]+)\]\(docs/gorseller/[^)]+\)','$1'
 [IO.File]::WriteAllText((Join-Path $player 'Baslarken.txt'),$guide,[Text.UTF8Encoding]::new($true))
 $items += @('Lisanslar','Baslarken.txt')
 & tar.exe -a -cf $archive -C $player @items

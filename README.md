@@ -8,7 +8,7 @@ Kıyıkent'te ikinci el araç alıp sattığın Türkçe, tek oyunculu bir Unity
 
 Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. Unity üzerinden oynamak için projeyi **6000.7.1f1** sürümünde aç, `Assets/Scenes/Kiyikent.unity` sahnesini seçip Play'e bas. Sahne düzenleme sırasında boş görünebilir.
 
-1. İlk gün cuma. Merkez Galeri boş, kasanda 420.000 ₺ var. Ortadaki kapıdan geç, soldaki bilgisayara yaklaş ve **E** ile masaüstünü açıp **Bireysel ilanlar** simgesini seç. Koltuk tarafından monitöre bakarken nişangâhı uygulamanın üzerine getirip sol tıklayarak doğrudan açabilirsin. İlk ilan en fazla 360.000 ₺. **Raporu incele** ile durumu kontrol et, ardından teklif ver. İlk aracının teslimatını Esc ile atlayabilirsin.
+1. İlk gün cuma. Merkez Galeri boş, kasanda 420.000 ₺ var. Ortadaki kapıdan geç, soldaki bilgisayara yaklaş ve **E** ile masaüstünü açıp **Bireysel ilanlar** simgesini seç. Monitöre sol tıklamak da masaüstünü açar. Masadan kalkmak için herhangi bir uygulamada **E** tuşuna veya kumandanın üst yüz düğmesine bas. Esc bir önceki ekrana döner. İlk ilan en fazla 360.000 ₺. **Raporu incele** ile durumu kontrol et, ardından teklif ver. İlk aracının teslimatını Esc ile atlayabilirsin.
 2. Araç galeride park halindeyken ilk alıcı, açık saatlerde 30–49 oyun dakikası sonra gelir. Her saniye yaklaşık bir oyun dakikası geçer. Beklerken fotoğraf ve ilan hazırlayabilirsin. Sıranın başındaki alıcıyla **E** üzerinden görüş. Belge istiyorsa ekspertiz al. Üç başarısız pazarlıktan sonra alıcı ayrılır.
 3. Aracın yanında **P** ile fotoğraf moduna gir, fareyle kadrajı ayarla ve sol tuşla çek. Masadaki bilgisayara **E** ile gir. **Stok ve ilanlar** bölümünden fiyat belirleyip aracını yayımla.
 4. Bilgisayardaki bireysel ilanlardan, ilk alışından sonraki sabah 09.00’da ofise gelen satıcıdan veya cumartesi pazarından stok topla. İlanlar oyun içi simülasyondur. Fotoğraflar cihazında kalır.
@@ -24,6 +24,8 @@ Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. U
 ![Galeri tasarımı](docs/gorseller/tasarim.png)
 
 ## Kontroller
+
+[Şehir haritasında](docs/gorseller/harita.png) bir yer adına veya simgeye tıklayarak rotayı önizle. Sağdaki mesafeler kuş uçuşudur. **Rota çiz** ile mini haritada yolu takip et veya **Hızlı seyahat** ile girişe git. [Piston](docs/gorseller/servis.png) onarım ve modifiye, [Köpük](docs/gorseller/yikama.png) yıkama hizmeti verir.
 
 Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekrana dön. Masaüstündeki beş uygulama arasında yön tuşları veya fareyle gez. İlanlar açıldığında ilk araç seçilir. Araç incelemesinden geri döndüğünde seçimin korunur.
 

@@ -211,7 +211,7 @@ namespace Kiyi
                     h.distance=metres;
                     HudText(h.metres,metres+" m",18);
                 }
-                HudText(h.destination,racing?(CurrentGate==Circuit.Gates.Length-1?"Finiş":"Sonraki kapı"):TownMap.Places[route],18);
+                HudText(h.destination,racing?(CurrentGate==Circuit.Gates.Length-1?"Finiş":"Sonraki kapı"):MapName(route),18);
                 float aim=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
                 h.arrow.localRotation=Quaternion.Euler(0,0,90+View.transform.eulerAngles.y-aim);
             }
@@ -244,6 +244,52 @@ namespace Kiyi
         static Symbol PlaceSymbol(int index) => index<3?Symbol.Garage:index<5?Symbol.House:
             index==TownMap.Market?Symbol.Store:index==TownMap.Wash?Symbol.Drop:
             index==TownMap.Service?Symbol.Tool:Symbol.Flag;
+
+        static string MapName(int i) => i==TownMap.Wash?"Köpük":i==TownMap.Service?"Piston":TownMap.Places[i];
+
+        void AtlasKey(RectTransform chart,MapGraphic map)
+        {
+            float span=map.Project(Vector3.right*50).x-map.Project(Vector3.zero).x;
+            ui.Fill(chart,13,15,span,2,White);
+            for(int i=0;i<3;i++) ui.Fill(chart,13+span*i*.5f,10,2,7,White);
+            ui.Txt(chart,"50 m",80,0,53,25,15,White,TypeFace.Bold);
+            ui.Txt(chart,"K",514,0,20,25,16,White,TypeFace.Bold,TextAnchor.MiddleCenter);
+            var north=ui.Icon(chart,Symbol.Arrow,538,23,20,Aqua).rectTransform;
+            north.localRotation=Quaternion.Euler(0,0,90);
+            ui.Txt(chart,"K Ö R F E Z",233,535,104,27,16,"C0EAF6",TypeFace.Bold,TextAnchor.MiddleCenter);
+        }
+
+        void AtlasPin(RectTransform chart, Vector2 point, Vector2 playerPoint, int index,
+                      string accent, System.Action select)
+        {
+            // Face labels outwards so the two pairs in the centre have separate space.
+            bool left=TownMap.Centre(index).x<0 || index==0;
+            bool chosen=index==site;
+            float d=chosen?40:34;
+            string title=MapName(index);
+            float width=Mathf.Min(116,19+title.Length*7.8f);
+            var mark=point;
+            float along=(left?-1:1)*(playerPoint.x-point.x);
+            if(along>-38 && along<width+38 && Mathf.Abs(playerPoint.y-point.y)<38)
+            {
+                // Adjacent lots are 68 pixels apart. Keep a lifted pin clear of both neighbours.
+                d=27;
+                float offset=playerPoint.y>=point.y?-33:33;
+                mark.y+=offset;
+                if(Mathf.Abs(along)>=17)
+                {
+                    ui.Fill(chart,point.x-1,Mathf.Min(mark.y,point.y),2,33,accent);
+                    ui.Fill(chart,point.x-3,point.y-3,6,6,accent,1,3);
+                }
+            }
+            float x=left?mark.x-d*.5f-width:mark.x+d*.5f;
+            var label=ui.Fill(chart,x,mark.y-13,width,26,Night,.97f,3);
+            ui.Click(label,select,title);
+            ui.Txt(chart,title,x+5,mark.y-13,width-10,26,16,chosen?Gold:White,TypeFace.Bold,TextAnchor.MiddleCenter);
+            ui.Fill(chart,mark.x-d*.5f-2,mark.y-d*.5f-2,d+4,d+4,Night,1,5);
+            ui.Mini(chart,PlaceSymbol(index),mark.x-d*.5f,mark.y-d*.5f,d,select,
+                    chosen?Gold:Graphite,chosen?Ink:accent);
+        }
 
         string PlaceInfo(int index)
         {
@@ -278,9 +324,10 @@ namespace Kiyi
             var map=chart.gameObject.AddComponent<MapGraphic>();
             map.Show(Position,MapHeading,site,Game.activeShop,Game.ownedSites,Game.MarketOpen,null,-1,true);
             var playerPoint=map.Project(Position);
+            AtlasKey(chart,map);
             var list=ui.Group(shell,627,97,591,620,"Konumlar");
             ui.Txt(list,"KONUMLAR",15,0,240,24,15,Muted,TypeFace.Bold);
-            ui.Txt(list,"MESAFE",400,0,170,24,15,Muted,TypeFace.Bold,TextAnchor.MiddleRight);
+            ui.Txt(list,"KUŞ UÇUŞU",400,0,170,24,15,Muted,TypeFace.Bold,TextAnchor.MiddleRight);
             for(int i=0;i<TownMap.Places.Length;i++)
             {
                 int index=i;
@@ -288,25 +335,17 @@ namespace Kiyi
                 var point=map.Project(TownMap.Centre(i));
                 var symbol=PlaceSymbol(i);
                 string accent=selectedSite?Gold:Game.Owns(i)?Aqua:i==TownMap.Race?Palette.Sun:White;
-                string name=TownMap.Places[i];
+                string name=MapName(i);
                 void SelectSite()
                 {
                     if(site==index) return;
                     site=index;
                     Draw();
                 }
-                // Lift the marker if it would cover the player. The stem keeps the lot identifiable.
-                var mark=point;
-                if((mark-playerPoint).sqrMagnitude<35*35)
-                {
-                    mark.y+=playerPoint.y>=point.y?-37:37;
-                    ui.Fill(chart,point.x-1,Mathf.Min(mark.y,point.y),2,37,accent,.88f);
-                }
-                float d=selectedSite?42:35;
-                ui.Fill(chart,mark.x-d*.5f-2,mark.y-d*.5f-2,d+4,d+4,Night,1,11);
-                ui.Mini(chart,symbol,mark.x-d*.5f,mark.y-d*.5f,d,SelectSite,
-                        selectedSite?Gold:Night,selectedSite?Ink:accent);
-                int meters=Mathf.RoundToInt(Vector3.Distance(Position,TownMap.TravelPoint(i)));
+                AtlasPin(chart,point,playerPoint,i,accent,SelectSite);
+                var delta=TownMap.TravelPoint(i)-Position;
+                delta.y=0;
+                int meters=Mathf.RoundToInt(delta.magnitude);
                 float y=32+i*48;
                 var row=ui.Fill(list,0,y,591,44,selectedSite?Glass:Night,selectedSite?1:.88f,6);
                 ui.Click(row,SelectSite,name);
@@ -314,13 +353,14 @@ namespace Kiyi
                 ui.Icon(list,symbol,16,y+10,24,accent);
                 ui.Txt(list,name,55,y,230,44,19,White,TypeFace.Bold);
                 string status=i==Game.activeShop?"Aktif galeri":Game.Owns(i)?"Mülküm":
-                    i==TownMap.Market?(Game.MarketOpen?"Açık":"Cumartesi"):i<5?"Satılık":"";
+                    i==TownMap.Market?(Game.MarketOpen?"Açık":"Cumartesi"):i<5?"Satılık":
+                    i==TownMap.Wash?"Oto yıkama":i==TownMap.Service?"Servis ve modifiye":"Yarış";
                 ui.Txt(list,status,286,y,138,44,16,Game.Owns(i)||i==TownMap.Market&&Game.MarketOpen?Aqua:Muted);
                 if(i==route) ui.Icon(list,Symbol.Pin,442,y+12,20,Aqua);
                 ui.Txt(list,meters+" m",472,y,99,44,18,selectedSite?Gold:Muted,TypeFace.Bold,TextAnchor.MiddleRight);
             }
             ui.Rule(list,0,477,591);
-            ui.Heading(list,TownMap.Places[site],0,486,364,32);
+            ui.Heading(list,MapName(site),0,486,364,32);
             if(site<5) ui.Btn(list,"Mülkü incele",400,487,191,38,()=>PreviewProperty(site,Page.Map),Graphite,White,Symbol.House,17);
             ui.Txt(list,PlaceInfo(site),0,529,591,32,18,Muted);
 
@@ -332,7 +372,7 @@ namespace Kiyi
             ui.Btn(list,"Rota çiz",0,572,257,51,SetRoute,Aqua,Ink,Symbol.Pin);
             ui.Btn(list,"Hızlı seyahat",269,572,322,51,()=>Travel(site),Graphite,White,Symbol.Bolt);
             ui.Icon(shell,Symbol.Pin,28,687,22,Aqua);
-            ui.Txt(shell,route>=0?"GPS   •   "+TownMap.Places[route]:"GPS   •   Hedef seçilmedi",58,675,317,46,17,White,TypeFace.Bold);
+            ui.Txt(shell,route>=0?"GPS   •   "+MapName(route):"Önizleme   •   "+MapName(site),58,675,317,46,17,White,TypeFace.Bold);
             if(route>=0) ui.Btn(shell,"Rotayı sil",396,678,202,42,()=>{route=-1;Show(Page.Walk);},Graphite,White,Symbol.Close,17);
             else
             {

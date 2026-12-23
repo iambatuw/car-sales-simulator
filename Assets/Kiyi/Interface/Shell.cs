@@ -25,6 +25,11 @@ namespace Kiyi
             ui.Fill(p,0,0,7,88,Palette.Sun);
             ui.Txt(p,category,32,11,width-124,24,15,"FFB18A",Bold);
             ui.Txt(p,title,31,29,width-123,51,39,White,Tall);
+            if(AtDesk)
+            {
+                ui.Key(p,"E",width-262,30);
+                ui.Txt(p,"Masadan kalk",width-219,22,142,44,18,White,Bold);
+            }
             ui.Mini(p,Symbol.Close,width-76,22,44,Back,Ink);
             ui.Rule(p,0,88,width);
             return p;

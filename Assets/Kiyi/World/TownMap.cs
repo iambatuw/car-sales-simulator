@@ -7,7 +7,7 @@ namespace Kiyi
         public const int Market=5, Wash=6, Service=7, Race=8;
         public static readonly string[] Places = {
             "Merkez Galeri","Bulvar Galeri","Panorama Galeri","Palmiye Villa","Yalı Konak",
-            "Oto pazarı","Oto yıkama","Modifiye ve servis","Liman yarışı"
+            "Oto pazarı","Köpük Oto Yıkama","Piston Modifiye ve Servis","Liman yarışı"
         };
 
         static readonly Vector3[] Centres = {

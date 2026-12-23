@@ -108,25 +108,45 @@ namespace Kiyi
                 }
             }
             Block(0,-217.5f,432,3.5f,0xD6C4A1);
-            Block(0,0,434,434,0xAEB6B2);
-            Block(0,0,432,432,0x546777);
+            Block(0,0,434,434,0x94A7AC);
+            Block(0,0,432,432,0x8296A2);
+            Block(0,0,408,408,0x657D8C);
             for(int x=-180;x<=180;x+=60)
             for(int z=-180;z<=180;z+=60)
             {
                 Vector2 c=Point(x,z);
                 float bound=31*scale;
                 if(c.x < -bound || c.x>area.width+bound || c.y < -bound || c.y>area.height+bound) continue;
-                Block(x,z,49,49,0xAEB6B2);
-                Block(x,z,47,47,Ink);
+                Block(x,z,49,49,0x354E61);
+                Block(x,z,47,47,0x192E40);
                 if((x==0 && Mathf.Abs(z)==60)||(x==120 && z==0)||
                    (x==-120 && z==-120)||(x==-180 && z==120))
                 {
-                    Block(x,z,43,43,0x215949);
-                    Block(x,z,39,3,0x588373);
-                    Block(x,z,3,39,0x588373);
-                    Block(x,z,11,11,0x589A8D);
-                    Block(x-11,z+10,12,10,0x2F745B);
-                    Block(x+12,z-12,9,11,0x2F745B);
+                    Block(x,z,45,45,0x226150);
+                    Block(x,z,45,4,0x81A792);
+                    Block(x,z,4,45,0x81A792);
+                    for(int a=-1;a<=1;a+=2)
+                    for(int b=-1;b<=1;b+=2)
+                        Block(x+12*a,z+12*b,14,14,0x308061);
+                    if(c.x>11 && c.x<area.width-11 && c.y>11 && c.y<area.height-11)
+                    {
+                        Disc(c,8*scale,0xB1C5B3);
+                        Disc(c,6*scale,0x277896);
+                        if(x==0 && z==60)
+                        {
+                            Disc(c,6*scale,Ink);
+                            Block(x,z+2,1.5f,5,Amber);
+                            Block(x+1.5f,z,4,1.5f,Amber);
+                        }
+                    }
+                    continue;
+                }
+                if(x==-60 && z==120)
+                {
+                    Block(x,z,40,40,0x44605F);
+                    Block(x,z,21,21,0xAFC4C3);
+                    Block(x,z,16,16,0x357289);
+                    Block(x-11,z+11,5,5,White);
                     continue;
                 }
                 int lot=Site(x,z);
@@ -136,7 +156,7 @@ namespace Kiyi
                     Block(x,z,42,42,owned?0x164B4E:0x1E364B);
                     Block(x,z+10,36,15,owned?0x25706C:0x34536B);
                     Block(x,z-9,32,11,0x152A3D);
-                    Block(x,z-21,10,6,0x546777);
+                    Block(x,z-21,10,7,0x657D8C);
                     if(lot==shop) Block(x,z+19,35,2,Aqua);
                     continue;
                 }
@@ -162,13 +182,18 @@ namespace Kiyi
         static float Street(float v)=>Mathf.Clamp(Mathf.Round((v+30)/60)*60-30,-210,210);
         void Navigate()
         {
-            var goal=TownMap.Entry(target);
+            var goal=TownMap.TravelPoint(target);
             float x=player.x, z=player.z, sx=Street(x), sz=Street(z);
             int block=Site(Mathf.RoundToInt(x/60)*60,Mathf.RoundToInt(z/60)*60);
             if(block>=0 && Mathf.Abs(x-sx)>9 && Mathf.Abs(z-sz)>9)
             {
                 var exit=TownMap.Centre(block);
-                if(block==target) return;
+                if(block==target)
+                {
+                    Segment(Point(player),Point(x,goal.z),Aqua);
+                    Segment(Point(x,goal.z),Point(goal),Aqua);
+                    return;
+                }
                 sz=exit.z-30;
                 Segment(Point(x,z),Point(x,sz),Aqua);
                 z=sz;
@@ -218,8 +243,8 @@ namespace Kiyi
             var delta=b-a;
             if(delta.sqrMagnitude<.01f) return;
             var mid=(a+b)*.5f;
+            Box(mid,Mathf.Abs(delta.x)+8,Mathf.Abs(delta.y)+8,Ink);
             Box(mid,Mathf.Abs(delta.x)+5,Mathf.Abs(delta.y)+5,c);
-            Box(mid,Mathf.Abs(delta.x)+1,Mathf.Abs(delta.y)+1,0xFFF4D3);
         }
 
         Vector2 ClampEdge(Vector2 p,float margin)
@@ -231,19 +256,13 @@ namespace Kiyi
 
         void Marker(int i)
         {
-            var at=Point(TownMap.Centre(i));
+            var at=Point(i==target?TownMap.TravelPoint(i):TownMap.Centre(i));
             var p=ClampEdge(at,17);
             bool outside=(p-at).sqrMagnitude>.1f;
             int tint=i==target?Amber:i==shop?Aqua:i<5?((properties&(1<<i))!=0?Aqua:0xFFD69B):
                 i==TownMap.Market?(open?0xFFD264:0x849AAA):i==TownMap.Wash?0x67D7FF:i==TownMap.Service?White:Coral;
-            if(outside && i!=target)
-            {
-                var d=(at-p).normalized;
-                var edge=ClampEdge(at+d*18,7);
-                Arrow(edge,d,6,Ink);
-                Arrow(edge,d,4,tint);
-                return;
-            }
+            if(outside && i!=target) return;
+            if(i!=target && target>=0 && (p-ClampEdge(Point(TownMap.TravelPoint(target)),17)).sqrMagnitude<30*30) return;
             if(outside) Arrow(p+(at-p).normalized*10,(at-p).normalized,6,tint);
             if((p-Point(player)).sqrMagnitude<25*25) return;
             if(i==target) Disc(p,14,Amber);
