@@ -8,7 +8,7 @@ namespace Kiyi
     public enum Page
     {
         Title, Walk, Pause, Help, Settings, Map, Office, Stock, Buy, Customer, Car, Report, Photo,
-        Properties, PaintShop, Shop, Service, Race, Stake, Result, LeaveRace, Reset, Ledger, Day, ConfirmSale
+        Properties, PaintShop, Shop, Service, Race, Stake, Result, LeaveRace, Reset, Ledger, Day, ConfirmSale, Delivery
     }
 
     public sealed partial class KiyiGame
@@ -107,13 +107,13 @@ namespace Kiyi
             driving=null; speed=steer=distanceDriven=clockRemainder=0;
             race=null;partner=null; route=-1;
             started=true;
-            foot=TownMap.Centre(Game.activeShop)+new Vector3(-3.83f,0,-9.55f);
-            yaw=11; pitch=4;
+            foot=TownMap.Centre(Game.activeShop)+new Vector3(-2.35f,0,-10.65f);
+            yaw=9; pitch=-3;
             Show(Page.Walk);
             if(!Save()) return;
             if(cancelledRace) Notify("Yarım kalan yarış hükmen kaybedildi. "+Game.message,true);
             else if(resume&&wasRecovered) Notify("Kayıt yedekten kurtarıldı.");
-            else Notify(resume?"Galerine hoş geldin.":"İlk müşterine yaklaş ve E ile konuş.   •   H ile rehberi aç.");
+            else Notify(resume?"Galerine hoş geldin.":"Galerin hazır. İlk aracını ofis bilgisayarından bul.");
         }
 
         bool Save()
@@ -134,7 +134,10 @@ namespace Kiyi
             speed=0;
             partner=null;
             ReadSave();
-            Actors.Refresh(true);
+            Actors.Clear();
+            Game=Business.Showcase();
+            for(int i=0;i<=TownMap.Market;i++) Sites.Build(i,Game);
+            Actors=new ShowroomActors(city,Game);
             Show(Page.Title);
         }
 
@@ -208,6 +211,7 @@ namespace Kiyi
             var content=ui.Group(layer,(ui.W-1440)*.5f,(ui.H-810)*.5f,1440,810,"Sayfa");
             switch(ScreenMode)
             {
+                case Page.Delivery: DeliveryPanel(content);break;
                 case Page.Title: Title(content); break;
                 case Page.Pause: Pause(content); break;
                 case Page.Help: Guide(content); break;
@@ -230,6 +234,7 @@ namespace Kiyi
             switch(ScreenMode)
             {
                 case Page.Result: if(!settled && !(settled=Save())) return; Show(Page.Walk);break;
+                case Page.Delivery: FinishDelivery();break;
                 case Page.Title: break;
                 case Page.Walk: Show(Page.Pause);break;
                 case Page.Settings: case Page.Help: Show(helpReturn);break;
@@ -259,6 +264,7 @@ namespace Kiyi
                 TitleCamera();
                 if(keys.Hit(Key.Dash)) { if(hasSave) Begin(true); else NewGame(); }
             }
+            else if(ScreenMode==Page.Delivery) Deliver(dt);
             else if(ScreenMode==Page.Photo) PhotoControl(dt);
             else if(OnRoad) FreePlay(dt);
             else if(ScreenMode==Page.Map && keys.Hit(Key.Map)) Back();
@@ -270,6 +276,7 @@ namespace Kiyi
             if(moving)
             {
                 Sites.Tick(dt);
+                birds.Tick(dt);
                 if(!IsTitle) Actors.Tick(dt,View.transform.position,-1,Sun.IsNight,driving?.car.id??0);
                 traffic.Tick(dt,IsTitle?TownMap.Centre(Game.activeShop):Position,Driving,Sun.IsNight,race!=null);
             }
@@ -306,7 +313,7 @@ namespace Kiyi
 
         void Advance(int minutes)
         {
-            int oldDay=Game.day, oldQueue=Game.Customers;
+            int oldDay=Game.day, oldQueue=Game.Customers, oldOffers=Game.offers.Count;
             Game.Advance(minutes,OnDisplay);
             LightTime();
             if(Game.day!=oldDay)
@@ -316,7 +323,16 @@ namespace Kiyi
                 if(!Save())return;
                 Notify(Game.MarketOpen?"Cumartesi • Oto pazarı açıldı!":"Yeni gün • Bireysel ilanlar yenilendi.");
             }
-            else if(oldQueue!=Game.Customers) Actors.Queue(false,driving?.car.id??0);
+            else if(Game.offers.Count!=oldOffers)
+            {
+                RefreshStock();
+                Notify("Ofise bir satıcı geldi. Aracını inceleyebilirsin.");
+            }
+            else if(oldQueue!=Game.Customers)
+            {
+                Actors.Queue(false,driving?.car.id??0);
+                if(oldQueue==0 && Game.Customers>0) Notify("Galerine bir alıcı geldi. Yanına gidip E ile konuş.");
+            }
         }
 
         void RefreshStock(bool reset=false)

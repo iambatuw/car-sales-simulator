@@ -133,7 +133,7 @@ namespace Kiyi
             if((TownMap.Centre(TownMap.Market)-Position).sqrMagnitude<400 && Game.MarketOpen && !Driving)
                 return "Satıcıya yaklaş veya E ile\ntüm pazar ilanlarına göz at.";
             if(Driving) return "M ile bir hedef seç.\nF ile araçtan in.";
-            if(Game.cars.Count==0) return "Ofis bilgisayarından satılık\naraçlara göz at.";
+            if(Game.cars.Count==0) return Game.purchased==0?"İlk aracını al   •   Ofise gir ve\nbilgisayarı E ile aç.":"Yeni stok için ofise uğra.\nHesaplar bölümünde iş alabilirsin.";
             if(Game.sold==0 && Game.Customers>0) return "Sıranın başındaki müşteriye\nyaklaş ve E ile konuş.";
             if(Game.published==0)
             {
@@ -141,6 +141,8 @@ namespace Kiyi
                     if(car.photo>0) return "Fotoğrafın hazır. Ofisteki\nbilgisayardan ilan yayınla.";
                 return "Aracın yanında P ile fotoğraf çek.\nF ile sürüşe çıkabilirsin.";
             }
+            if(Game.sold==0 && Game.Customers==0 && Game.ShowroomOpen && Game.cars.Exists(car=>car.listed))
+                return "İlanın yayında. Alıcılar gelene\nkadar şehri keşfet.";
             if(Game.MarketOpen && Game.cars.Count<Game.Capacity) return "Oto pazarı bugün açık.\nM ile pazara rota çiz.";
             if(Game.activeShop<2 && Game.cash>=Property.All[Game.activeShop+1].price)
                 return "Daha büyük bir galeriye taşınmak\niçin M ile haritayı aç.";

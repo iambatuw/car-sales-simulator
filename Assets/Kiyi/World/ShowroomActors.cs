@@ -27,6 +27,7 @@ namespace Kiyi
         public Buyer buyer;
         public Car car;
         public bool front;
+        internal bool nearby;
         public Vector3 goal, facing;
         public bool Seller => buyer==null;
         public Transform Transform => model.transform;
@@ -161,11 +162,14 @@ namespace Kiyi
             {
                 p=new Shopper{id=id,car=car,buyer=buyer,model=CitizenArt.Create(parent,id,Catalog.Female(id))};
                 people.Add(p);
-                p.Transform.position=instant ? goal : goal+Vector3.back*(6.8f+index*1.18f);
+                p.Transform.position=instant ? goal : car.source==Source.Visitor
+                    ? TownMap.Centre(shop)+new Vector3(0,.06f,5.3f)
+                    : goal+Vector3.back*(6.8f+index*1.18f);
             }
             p.goal=goal;
             p.facing=face;
             p.front=index==0;
+            p.model.ShowroomPose(buyer,p.front,p.nearby);
             if(instant)
             {
                 p.Transform.position=goal;
@@ -182,11 +186,16 @@ namespace Kiyi
                 bool active=range<12544;
                 if(active!=p.model.gameObject.activeSelf) p.model.gameObject.SetActive(active);
                 var before=t.position;
-                t.position=Vector3.MoveTowards(before,p.goal,1.47f*dt);
+                float pace=1.32f+.05f*(p.car.id%7);
+                t.position=Vector3.MoveTowards(before,p.goal,pace*dt);
                 if(!active) continue;
                 float speed=dt>0 ? (t.position-before).magnitude/dt : 0;
                 bool talk=p.id==talker;
-                var aim=talk||range<9 ? viewer : speed>.1f ? p.goal : p.facing;
+                // Finish walking before turning to greet. Hysteresis prevents repeated waves at the edge.
+                p.nearby=talk || (driving==0 && speed<.1f &&
+                    range<(p.nearby ? 16f : p.front ? 15.8f : 3f));
+                p.model.ShowroomPose(p.buyer,p.front,p.nearby);
+                var aim=p.nearby ? viewer : speed>.1f ? p.goal : p.facing;
                 var dir=Vector3.ProjectOnPlane(aim-t.position,Vector3.up);
                 if(dir.sqrMagnitude>.0001f)
                     t.rotation=Quaternion.Slerp(t.rotation,Quaternion.LookRotation(dir),1-Mathf.Exp(-8*dt));

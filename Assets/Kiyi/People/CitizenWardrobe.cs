@@ -193,8 +193,21 @@ namespace Kiyi
                     Stripe(y, y + (count == 2 && k == 0 ? 30 : 13), count == 2 && k == 0 ? s.accent : Ivory);
                 }
             }
-            if (!Tucked && s.outfit != Outfit.Worker)
+            if (s.outfit == Outfit.Crew)
                 Stripe(hem + 1, hem + 29, Shade(s.top, .81f));
+            if (s.outfit == Outfit.Varsity)
+            {
+                Stripe(hem + 1, hem + 10, Shade(s.top, .81f));
+                Stripe(hem + 10, hem + 18, Ivory);
+                Stripe(hem + 18, hem + 29, Shade(s.top, .81f));
+                // Two-tone embroidered diamond on the breast.
+                Panel(1244, 111, 115, Ivory, 8, false);
+                Panel(1285, 79, 147, Ivory, 8, true);
+                Panel(1326, 111, 115, Ivory, 8, true);
+                Panel(1255, 111, 115, s.accent, 12, false);
+                Panel(1285, 90, 136, s.accent, 12, true);
+                Panel(1315, 111, 115, s.accent, 12, true);
+            }
 
             var tan = Shade(s.skin, .76f);
             Ring(new Cut(1401, collar + 4, 54), tan, Joint.Spine, 16, false);

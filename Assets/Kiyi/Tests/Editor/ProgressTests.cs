@@ -7,7 +7,7 @@ namespace Kiyi.Tests
     {
         Business g;
         Car c;
-        [SetUp] public void Fresh() { g = Business.New(); c=g.cars[0]; }
+        [SetUp] public void Fresh() { g = Business.Showcase(); c=g.cars[0]; }
 
         [Test] public void UpgradeMovesOnlyWhenEveryVehicleFits()
         {

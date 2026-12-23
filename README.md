@@ -2,20 +2,26 @@
 
 Kıyıkent'te ikinci el araç alıp sattığın Türkçe, tek oyunculu bir Unity oyunu. 12 özgün otomobil, üç galeri, iki konut ve 19 kapılı bir liman yarışı var. Şehir, otomobiller ve karakterler oyun başlarken kodla oluşturulur.
 
-![Galerinin önünde müşteriler](docs/gorseller/galeri.png)
+![Boş galeri ve ofis girişi](docs/gorseller/galeri.png)
 
 ## Başlangıç
 
 Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. Unity üzerinden oynamak için projeyi **6000.7.1f1** sürümünde aç, `Assets/Scenes/Kiyikent.unity` sahnesini seçip Play'e bas. Sahne düzenleme sırasında boş görünebilir.
 
-1. İlk gün cuma. Merkez Galeri'de üç aracın ve 1.100.000 ₺ nakdin var. Sıranın başındaki alıcıya yaklaş ve **E** ile konuş.
-2. Müşterinin teklifini ve maliyetini karşılaştır. Belge istiyorsa ekspertiz al. Üç başarısız pazarlıktan sonra alıcı ayrılır.
+1. İlk gün cuma. Merkez Galeri boş, kasanda 420.000 ₺ var. Ortadaki kapıdan geç, soldaki bilgisayara yaklaş ve **E** ile bireysel ilanları aç. İlk ilan en fazla 360.000 ₺. **Raporu incele** ile durumu kontrol et, ardından teklif ver. İlk aracının teslimatını Esc ile atlayabilirsin.
+2. Araç galeride park halindeyken ilk alıcı, açık saatlerde 30–49 oyun dakikası sonra gelir. Her saniye yaklaşık bir oyun dakikası geçer. Beklerken fotoğraf ve ilan hazırlayabilirsin. Sıranın başındaki alıcıyla **E** üzerinden görüş. Belge istiyorsa ekspertiz al. Üç başarısız pazarlıktan sonra alıcı ayrılır.
 3. Aracın yanında **P** ile fotoğraf moduna gir, fareyle kadrajı ayarla ve sol tuşla çek. Masadaki bilgisayara **E** ile gir. **Stok ve ilanlar** bölümünden fiyat belirleyip aracını yayımla.
-4. Bilgisayardaki bireysel ilanlardan, ofise gelen satıcıdan veya cumartesi pazarından stok topla. İlanlar oyun içi simülasyondur. Fotoğraflar cihazında kalır.
+4. Bilgisayardaki bireysel ilanlardan, ilk alışından sonraki sabah 09.00’da ofise gelen satıcıdan veya cumartesi pazarından stok topla. İlanlar oyun içi simülasyondur. Fotoğraflar cihazında kalır.
 5. **M** ile rota çiz veya hızlı seyahat et. Aracı yıkatabilir, onarabilir, kaplatabilir veya performans kiti takabilirsin. Görünüşü değiştirince yeni fotoğraf çek.
 6. Mülk önizlemesinden 5, 8 veya 12 araçlık galerilere taşın. Bilgisayardan duvar, zemin ve deseni değiştir. Satın aldığın konutta ertesi sabaha geçebilirsin.
 
+![İlk araç teslimatı](docs/gorseller/teslimat.png)
+
+![İlk müşteriyle buluşma](docs/gorseller/musteri.png)
+
 ![Ekspertiz](docs/gorseller/ekspertiz.png)
+
+![Galeri tasarımı](docs/gorseller/tasarim.png)
 
 ## Kontroller
 
@@ -37,6 +43,8 @@ Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. U
 
 ## Kayıtlar
 
+Önceki sürümden gelen **Devam et** seçeneği mevcut ilerlemeni korur. Boş galeri için **Yeni oyun** seç. Menüdeki örnek araçlar başlangıç stokuna eklenmez.
+
 Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\Kiyikent`. Editör ayrı `KiyikentEditor` klasörünü kullanır. Oyun, ticari işlemlerde ve serbest dolaşım sırasında düzenli kaydeder. Araçlar yeniden açılışta galeriye döner. Bozuk ana kayıt için yedek denenir. Yeni oyun eski kaydı ve fotoğrafları `Arsiv` altına taşır. Arşive dönmek için oyun kapalıyken mevcut klasörünü yedekle, ardından ilgili arşivdeki kayıt ve fotoğraf klasörünü birlikte geri kopyala.
 
 ## Geliştirme
@@ -44,4 +52,5 @@ Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\K
 - Oyun kuralları `Assets/Kiyi/Core`, etkileşimler `Play`, arayüz `Interface`, şehir ve sanat varlıkları `Town`, `World`, `Vehicles` ve `People` altında.
 - Test Runner içinde EditMode / **Kiyi.Tests** çalıştır. Unity CLI karşılığı `unity command test run --mode editor --filter-type assembly --filter Kiyi.Tests --result-only`.
 - [Çevrimdışı kod haritasını](docs/kod-haritasi.html) indirip tarayıcıda aç. Yeniden üretmek için `uv run --no-project --with graphifyy==0.9.132 python -X utf8 Tools/Graph/build.py`. Tahmini çağrıları arayüzde gizleyebilirsin.
+- Blender ile üretilen teras takımı `Assets/Kiyi/Resources/Patio.bytes` içinde. Blender Python ortamında `OUTPUT_PATH` değişkenini bu dosyanın tam yolu olarak tanımlayıp `Tools/Models/patio.py` çalıştırılarak yeniden üretilebilir. Açık sahneyi değiştirmez.
 - Ses üretim araçları `Tools/Audio` altında. [Barlow](https://github.com/google/fonts/tree/main/ofl/barlow) ve [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) yazı tiplerinin OFL lisansları `Assets/Kiyi` altında bulunur.

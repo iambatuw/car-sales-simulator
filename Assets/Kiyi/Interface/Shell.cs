@@ -132,9 +132,9 @@ namespace Kiyi
                 ui.Txt(p,title,586,y+10,546,47,27,White,Tall);
                 ui.Txt(p,body,586,y+53,536,66,19,Muted,Body,UpperLeft,true);
             }
-            Tip(0,"İlk satışın","Sıranın başındaki müşteriyle konuş. Talebini dinle ve teklif ver. Üç kez reddedilirse alıcı ayrılır.");
+            Tip(0,"İlk aracın","Ofise gir. Bilgisayarda bireysel ilanları aç, ekspertizi incele ve bütçene uygun ilk aracını satın al.");
             Tip(1,"İlan hazırla","Aracın yanında P tuşuna bas. Fare tekerleğiyle yakınlaş ve çekim yap. Ofis bilgisayarında Stok bölümünden ilanı yayımla.");
-            Tip(2,"Araç bul","Ofise gelen satıcıyla görüş veya bilgisayarda ilanları incele. Cumartesi oto pazarını gez. Alırken ekspertizi kontrol et.");
+            Tip(2,"İlk satışın","Alıcıların gelmesi biraz sürer. Sıranın başındaki kişiyle pazarlık et. Ertesi gün ofise satıcı da gelir. Cumartesi pazarı gez.");
             Tip(3,"Şehri keşfet","Haritada servis, yıkama, evler ve yarışlar seni bekliyor. Ruhsat yarışını kaybedersen veya yarıda bırakırsan aracın rakibe geçer.");
         }
     }

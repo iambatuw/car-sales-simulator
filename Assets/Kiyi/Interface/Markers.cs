@@ -85,7 +85,8 @@ namespace Kiyi
                     else
                         Add(point,15,"İndirim",Symbol.Coin,Aqua,active);
                 }
-                Add(TownMap.Desk(Game.activeShop)+Vector3.up*2.19f,20,"Bilgisayar",Symbol.Monitor,White,
+                bool starter=Game.cars.Count==0;
+                Add(TownMap.Desk(Game.activeShop)+Vector3.up*(2.04f+.10f*Mathf.Sin(atmosphere*3)),starter?27:20,"Bilgisayar",Symbol.Monitor,starter?Gold:White,
                     action==ActionPoint.Computer,25);
                 foreach(var v in Actors.vehicles)
                 {
@@ -113,7 +114,9 @@ namespace Kiyi
                 bool overlap=false;
                 for(int j=0;j<shown;j++)
                     if(worldLabels[j].bounds.Overlaps(bounds)) { overlap=true;break; }
-                if(overlap || Physics.Linecast(eye,target.position,WalkMask,QueryTriggerInteraction.Ignore)) continue;
+                bool guide=target.icon==Symbol.Monitor && Game.cars.Count==0 &&
+                    (Position-TownMap.Centre(Game.activeShop)).sqrMagnitude<440;
+                if(overlap || (!guide && Physics.Linecast(eye,target.position,WalkMask,QueryTriggerInteraction.Ignore))) continue;
 
                 var m=worldLabels[shown++];
                 m.bounds=bounds;

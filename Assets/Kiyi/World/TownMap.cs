@@ -42,8 +42,8 @@ namespace Kiyi
         public const string Ink="102236", Night="0C1C2B", Aqua="47E4CE", Sun="FF8359", Glass="245374",
             Ivory="FFEAC8", Road="414E61", Jade="308D71", White="F6FCFF", Warm="FFBC66", Gold="FFD264",
             Concrete="B6C8C9", Graphite="253C50", Denim="52738E", Muted="A7C0D1", Error="FF6A69";
-        public static readonly string[] Walls = {"F9EEDE","22405B","668179","BB7254","ECE5CC","6A576E"};
-        public static readonly string[] Floors = {"879CAB","C1B8AB","37526A","A06B4D","9CAAA0","5D5666"};
+        public static readonly string[] Walls = {"FFF1CF","124877","119B92","DE623D","ECE5CC","6A576E"};
+        public static readonly string[] Floors = {"AFBEC1","D6BE90","37526A","A06B4D","9CAAA0","5D5666"};
         public static Color Hex(string code)
         {
             if(!ColorUtility.TryParseHtmlString("#"+code,out var c)) return new Color(1,1,1);

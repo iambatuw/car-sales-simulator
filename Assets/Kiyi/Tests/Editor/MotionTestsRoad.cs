@@ -14,7 +14,7 @@ namespace Kiyi.Tests
 
         [Test] public void DriveCanStopAndReverseWithoutSpeedSpikes()
         {
-            var car=Business.New().cars[0];
+            var car=Business.Showcase().cars[0];
             float v=0;
             for(int i=0;i<120;i++) v=CarMotion.Accelerate(car,v,1,false,1/60f);
             Assert.That(v,Is.InRange(4f,14f));

@@ -201,7 +201,12 @@ namespace Kiyi
         {
             if(ScreenMode!=Page.Buy || Game.Offer(c.id)!=c) return;
             bool web=c.source==Source.Web;
-            if(Game.Buy(c.id,price)) TradeExit(web?Page.Office:Page.Walk,true);
+            if(Game.Buy(c.id,price))
+            {
+                bool first=Game.purchased==1;
+                TradeExit(first?Page.Walk:web?Page.Office:Page.Walk,true);
+                if(first) FirstDelivery(c);
+            }
             else
             {
                 sound.Play("deny");

@@ -12,7 +12,9 @@ namespace Kiyi
         public const int Version = 1;
         public int version = Version;
         public int nextId = 100, day = 1, minutes = 600, reputation, activeShop, sold, purchased, published;
-        public long cash = 1100000, profit;
+        public long cash = 420000, profit;
+        public int firstPurchaseDay;
+        int Now => day*1440+minutes;
         public List<Car> cars = new List<Car>(), offers = new List<Car>();
         public List<string> ledger = new List<string>();
         [NonSerialized] public string message;
@@ -32,6 +34,13 @@ namespace Kiyi
         }
 
         public static Business New()
+        {
+            var g = new Business();
+            g.RefreshOffers();
+            return g;
+        }
+
+        public static Business Showcase()
         {
             var g = new Business();
             g.Stock(0,5);
@@ -62,7 +71,12 @@ namespace Kiyi
             const int webCount = 9;
             for(int i=0; i<webCount; i++)
                 offers.Add(Car.Generate(nextId++,i==0?0:(i*5+day*3)%Catalog.Models.Length,Source.Web,r.Next()));
-            offers.Add(Car.Generate(nextId++,day==1?9:r.Next(Catalog.Models.Length),Source.Visitor,r.Next()));
+            if(purchased==0 && cars.Count==0)
+            {
+                var starter=offers[0];
+                starter.ask=Math.Min(starter.ask,360000);
+                starter.floor=Math.Min(starter.floor,Catalog.Round(starter.ask*.94));
+            }
             if(MarketOpen)
                 for(int i=0;i<6;i++)
                     offers.Add(Car.Generate(nextId++,i==0?0:(i*7+day)%Catalog.Models.Length,Source.Market,r.Next()));
@@ -82,15 +96,18 @@ namespace Kiyi
                     day++;
                     RefreshOffers();
                 }
+                if(minutes==540 && purchased>0 && day>firstPurchaseDay && !offers.Exists(c=>c.source==Source.Visitor))
+                    offers.Add(Car.Generate(nextId++,new Random(day*193).Next(Catalog.Models.Length),Source.Visitor,day*397));
                 if(minutes==1260) foreach(var c in cars) c.buyers.Clear();
                 if(!ShowroomOpen || minutes%20!=0) continue;
+                Car next=null;
                 foreach(var c in cars)
                 {
-                    int interval = c.listed ? 20 : 100;
-                    if(c.buyers.Count>=3 || minutes%interval!=0 || (displayed!=null&&!displayed(c))) continue;
+                    if(c.buyers.Count>=3 || Now<c.nextBuyerMinute || (displayed!=null&&!displayed(c))) continue;
                     if(c.ask>c.Value*1.20 && minutes%120!=0) continue;
-                    Queue(c,(Interest)((nextId+day+minutes/20)%3));
+                    if(next==null || c.nextBuyerMinute<next.nextBuyerMinute) next=c;
                 }
+                if(next!=null) Queue(next,(Interest)((nextId+day)%3));
             }
         }
 
@@ -103,6 +120,7 @@ namespace Kiyi
             int opening = Catalog.Round(limit*(interest==Interest.Immediate ? 1 : .94));
             int asking = c.ask>0 ? c.ask : c.Value;
             c.buyers.Add(new Buyer { id=id, interest=interest, limit=limit, cash=Math.Min(asking,opening) });
+            c.nextBuyerMinute=Now+(c.listed?40:100);
         }
 
         bool Reject(string reason)
@@ -129,6 +147,7 @@ namespace Kiyi
             if(price>cash) return Reject("Bakiye yetersiz.");
             offers.Remove(c);
             Accept(c,price);
+            if(purchased==0) firstPurchaseDay=day;
             purchased++;
             Record(c.Name+" alındı",-price);
             return true;
@@ -140,6 +159,7 @@ namespace Kiyi
             c.cost=price;
             c.ask=Catalog.Round(c.Value*1.04);
             c.floor=0;
+            c.nextBuyerMinute=Now+30;
             cars.Add(c);
         }
 
@@ -194,7 +214,11 @@ namespace Kiyi
             var c=Owned(id);
             if(c==null||c.photo<=0) return Reject("Önce aracın fotoğrafını çek.");
             if(price<c.Value*.5||price>c.Value*2) return Reject("Fiyat rayicin %50 ile %200'ü arasında olmalı.");
-            if(!c.listed) published++;
+            if(!c.listed)
+            {
+                published++;
+                c.nextBuyerMinute=Math.Min(c.nextBuyerMinute,Now+40);
+            }
             c.listed=true;
             c.ask=price;
             message=c.Name+" • İlan yayında.";

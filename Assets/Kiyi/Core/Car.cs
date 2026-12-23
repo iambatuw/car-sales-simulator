@@ -19,6 +19,7 @@ namespace Kiyi
     public sealed class Car
     {
         public int id, model, color, year, km, cost, ask, floor, photo, tune;
+        public int nextBuyerMinute;
         public int motor, body, tires, dirt, painted, replaced, claim;
         public bool listed, certified;
         public Source source;

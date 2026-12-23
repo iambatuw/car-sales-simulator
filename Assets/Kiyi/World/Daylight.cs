@@ -14,7 +14,7 @@ namespace Kiyi
         readonly Sites sites;
         readonly UniversalAdditionalCameraData data;
         readonly Volume volume;
-        readonly Color blue=Hex("188BD8"), dark=Hex("070F2A"), sea=Hex("AFDAE8"), dusk=Hex("FFAA82");
+        readonly Color blue=Hex("087BFA"), dark=Hex("070F2A"), sea=Hex("82E3FF"), dusk=Hex("FFAA82");
         readonly Color nightHorizon=Hex("263F6A"), lateSky=Hex("4967BE"), moon=Hex("A9C4FE"), noon=Hex("FFF1DB");
         public float Night {get; private set;}
         public bool IsNight => Night>.45f;
@@ -32,7 +32,7 @@ namespace Kiyi
             RenderSettings.ambientMode=AmbientMode.Trilight;
             RenderSettings.fog=true;
             RenderSettings.fogMode=FogMode.Exponential;
-            RenderSettings.fogDensity=.0032f;
+            RenderSettings.fogDensity=.00265f;
             sky=new Material(Resources.Load<Shader>("KiyiSky"));
             RenderSettings.skybox=sky;
             data=cam.GetUniversalAdditionalCameraData();
@@ -45,12 +45,13 @@ namespace Kiyi
             var profile=volume.profile;
             profile.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
             var bloom=profile.Add<Bloom>();
-            bloom.intensity.Override(.21f); bloom.threshold.Override(1.18f);
+            bloom.intensity.Override(.25f); bloom.threshold.Override(1.12f);
             var color=profile.Add<ColorAdjustments>();
-            color.contrast.Override(6);
-            color.saturation.Override(7);
+            color.contrast.Override(13);
+            color.saturation.Override(23);
+            color.postExposure.Override(.24f);
             var vignette=profile.Add<Vignette>();
-            vignette.intensity.Override(.165f);
+            vignette.intensity.Override(.12f);
             vignette.smoothness.Override(.37f);
         }
 
@@ -81,7 +82,7 @@ namespace Kiyi
             var lightDir=dir*(rise>=0?1:-1);
             lightDir.y=Mathf.Max(.11f,lightDir.y);
             sun.transform.rotation=Quaternion.LookRotation(-lightDir,Vector3.up);
-            sun.intensity=Mathf.Lerp(.32f,1.34f,1-Night)*(1-.48f*sunset);
+            sun.intensity=Mathf.Lerp(.32f,1.51f,1-Night)*(1-.48f*sunset);
             sun.color=Color.Lerp(Color.Lerp(noon,dusk,sunset),moon,Night);
             var top=Color.Lerp(Color.Lerp(blue,lateSky,sunset),dark,Night);
             var horizon=Color.Lerp(Color.Lerp(sea,dusk,sunset),nightHorizon,Night);

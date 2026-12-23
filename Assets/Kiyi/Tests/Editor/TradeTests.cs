@@ -8,13 +8,45 @@ namespace Kiyi.Tests
         Business game;
         [SetUp] public void Start() => game = Business.New();
 
-        [Test] public void FirstDayHasRoomForATradeAndTwoKindsOfCustomer()
+        [Test] public void EmptyShowroomWaitsForFirstPurchaseAcrossDays()
         {
-            Assert.That(game.cars.Count, Is.InRange(2,4));
-            Assert.That(game.Capacity, Is.GreaterThan(game.cars.Count));
-            Assert.That(game.cars.SelectMany(c=>c.buyers).Any(b=>b.wantsReport), Is.True);
-            Assert.That(game.cars.SelectMany(c=>c.buyers).Any(b=>!b.wantsReport), Is.True);
-            Assert.That(game.offers.Any(c=>c.ask<=game.cash), Is.True);
+            Assert.That(game.cash,Is.EqualTo(420000));
+            for(int i=0;i<8;i++)
+            {
+                Assert.That(game.cars,Is.Empty);
+                Assert.That(game.Customers,Is.Zero);
+                Assert.That(game.offers.Any(c=>c.source==Source.Visitor),Is.False);
+                var first=game.offers.First();
+                Assert.That(first.source,Is.EqualTo(Source.Web));
+                Assert.That(first.ask+Business.ReportFee,Is.LessThanOrEqualTo(game.cash));
+                Assert.That(first.floor,Is.InRange(1,first.ask));
+                game.Advance(1440);
+            }
+        }
+
+        [Test] public void FirstVisitorArrivesTheMorningAfterBuying()
+        {
+            game.Advance(1440-game.minutes+530);
+            var car=game.offers.First();
+            Assert.IsTrue(game.Buy(car.id,car.ask));
+            game.Advance(1449);
+            Assert.IsFalse(game.offers.Any(c=>c.source==Source.Visitor));
+            game.Advance(1);
+            Assert.AreEqual(1,game.offers.Count(c=>c.source==Source.Visitor));
+        }
+
+        [Test] public void NewlyBoughtCarsAttractOneBuyerAtATime()
+        {
+            game.cash=10000000;
+            game.Advance(19);
+            foreach(var car in game.offers.Take(2).ToArray())
+                Assert.IsTrue(game.Buy(car.id,car.ask));
+            game.Advance(29);
+            Assert.AreEqual(0,game.Customers);
+            game.Advance(20);
+            Assert.AreEqual(1,game.Customers);
+            game.Advance(20);
+            Assert.IsTrue(game.cars.All(c=>c.buyers.Count==1));
         }
 
         [Test] public void MarketOnlyOpensSaturdayAndClosesAtMidnight()
@@ -59,6 +91,7 @@ namespace Kiyi.Tests
 
         [Test] public void OnlyFrontBuyerCanPayAndOneCarSellsOnce()
         {
+            game=Business.Showcase();
             var c = game.cars.First(x=>x.buyers.Count>1&&!x.buyers[0].wantsReport);
             var head = c.buyers[0];
             var before = game.cash;
@@ -72,6 +105,7 @@ namespace Kiyi.Tests
 
         [Test] public void ReportIsRequiredAndPaidOnce()
         {
+            game=Business.Showcase();
             var c = game.cars.First(x=>x.buyers.Count>0&&x.buyers[0].wantsReport);
             var b = c.buyers[0];
             Assert.That(game.Sell(c.id,b.id,b.cash), Is.False);
@@ -90,8 +124,12 @@ namespace Kiyi.Tests
             offer.photo = 1;
             Assert.That(game.Publish(offer.id,0), Is.False);
             Assert.That(game.Publish(offer.id,offer.Value), Is.True);
-            game.Advance(60);
-            Assert.That(offer.buyers, Is.Not.Empty);
+            game.Advance(39);
+            Assert.That(offer.buyers, Is.Empty);
+            game.Advance(21);
+            Assert.That(offer.buyers.Count, Is.EqualTo(1));
+            game.Advance(20);
+            Assert.That(offer.buyers.Count, Is.EqualTo(2));
         }
     }
 }

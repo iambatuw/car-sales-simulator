@@ -97,6 +97,11 @@ namespace Kiyi
                     ui.Fill(tile,265,10,89,28,Night,.91f,5);
                     ui.Txt(tile,c.buyers.Count+" alıcı",267,10,85,28,15,Gold,Bold,MiddleCenter);
                 }
+                if(!stock && !market && Game.purchased==0 && Game.cars.Count==0 && start+j==0 && c.ask<=Game.cash)
+                {
+                    ui.Fill(tile,190,10,164,28,Aqua,1,5);
+                    ui.Txt(tile,"Başlangıç fırsatı",193,10,158,28,16,Ink,Bold,MiddleCenter);
+                }
                 ui.Heading(tile,c.Name,15,112,335,28);
                 ui.Txt(tile,(stock?c.year+"   •   ":"")+c.km.ToString("N0",Tr)+" km   •   "+c.Spec.gearbox,
                     15,148,333,26,16,Muted);

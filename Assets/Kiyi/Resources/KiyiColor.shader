@@ -6,6 +6,7 @@ Shader "Kiyi/Coastal Color"
         [HDR] _EmissionColor("Emission",Color)=(0,0,0,0)
         _Smoothness("Smoothness",Range(0,1))=0.14
         _Metallic("Metal",Range(0,1))=0
+        [HideInInspector] _TileStyle("Floor",Float)=0
         [HideInInspector] _Cull("Cull",Float)=2
         [HideInInspector] _ZWrite("Depth",Float)=1
         [HideInInspector] _AlphaClip("Cut",Float)=0
@@ -35,6 +36,7 @@ Shader "Kiyi/Coastal Color"
                 half4 _EmissionColor;
                 half _Smoothness;
                 half _Metallic;
+                half _TileStyle;
             CBUFFER_END
             float _KiyiNight;
             struct Vertex
@@ -82,7 +84,25 @@ Shader "Kiyi/Coastal Color"
                 half3 environment = lerp(half3(.052,.072,.09),half3(.54,.76,1.0),smoothstep(-.1,.4,r.y));
                 half3 specular = environment * (_Metallic*.40h+edge*.29h)*(1-_KiyiNight*.73h);
                 specular += key.color*key.shadowAttenuation*shine*.68h;
-                half3 outputColor = i.color*light + specular*_Smoothness*_Smoothness + _EmissionColor.rgb;
+                // Filter the seams with the pixel footprint to avoid broken lines at grazing angles.
+                half3 tint = i.color;
+                if (_TileStyle > 0.5)
+                {
+                    float2 uv = i.world.xz / (_TileStyle == 2 ? 1.6 : 2.0) + float2(.5, 0);
+                    float2 fw = max(fwidth(uv), .0001);
+                    float2 center = abs(frac(uv)-.5);
+                    float2 seam = saturate((center-.5+.004)/fw+.5) * saturate(.012/fw);
+                    float detail = 1-smoothstep(.14,.55,max(fw.x,fw.y));
+                    float2 cell = floor(uv);
+                    float grain = frac(dot(cell, float2(.75488,.56984)));
+                    tint *= 1 + (grain-.5)*.064*detail;
+                    if (_TileStyle == 2)
+                        tint = lerp(tint,half3(.75,.83,.86),.88*detail*step(.5,frac((cell.x+cell.y)*.5)));
+                    if (_TileStyle == 3)
+                        tint = lerp(tint,half3(.012,.047,.082),detail*(1-smoothstep(.23,.26,center.x+center.y)));
+                    tint *= 1 - max(seam.x,seam.y)*.52;
+                }
+                half3 outputColor = tint*light + specular*_Smoothness*_Smoothness + _EmissionColor.rgb;
                 return half4(BlendDistanceFog(outputColor,i.position),1);
             }
             ENDHLSL
@@ -92,4 +112,3 @@ Shader "Kiyi/Coastal Color"
         UsePass "Universal Render Pipeline/Lit/DepthNormals"
     }
 }
-

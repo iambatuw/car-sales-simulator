@@ -13,6 +13,8 @@ namespace Kiyi
         public ShowroomActors Actors {get; private set;}
         GameStore store;
         Transform city;
+        Terrace terrace;
+        Seabirds birds;
         static readonly Vector3 Eye = new Vector3(0,1.69f,0);
         float atmosphere;
         const int ActorsLayer = 8, GroundLayer = 9;
@@ -23,7 +25,7 @@ namespace Kiyi
         {
             Application.targetFrameRate=60;
             store=new GameStore(Path.Combine(Application.persistentDataPath,Application.isEditor?"KiyikentEditor":"Kiyikent"));
-            Game=Business.New();
+            Game=Business.Showcase();
             city=new GameObject("Kıyıkent • Dünya").transform;
             city.SetParent(transform,false);
             var ground=new GameObject("Zemin");
@@ -33,6 +35,8 @@ namespace Kiyi
             plane.size=new Vector3(440,.2f,440);
             plane.center=new Vector3(0,-.1f,0);
             CityArt.Build(city);
+            terrace=new Terrace(city);
+            birds=new Seabirds(city);
             Sites=new Sites(city,Game);
             View=new GameObject("Main Camera").AddComponent<Camera>();
             View.gameObject.tag="MainCamera";
@@ -68,7 +72,10 @@ namespace Kiyi
         void OnDestroy()
         {
             DisposePlay();
+            birds?.Dispose();
+            terrace?.Dispose();
             Sun?.Dispose();
+            Sites?.Dispose();
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
         }

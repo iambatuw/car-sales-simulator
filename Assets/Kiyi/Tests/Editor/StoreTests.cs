@@ -17,9 +17,43 @@ namespace Kiyi.Tests
         }
         [TearDown] public void Clean() => Directory.Delete(root,true);
 
-        [Test] public void RoundTripPreservesState()
+        [Test] public void SavingDoesNotSkipOrRestartFirstBuyerDelay()
         {
             var g=Business.New();
+            Assert.IsTrue(store.Save(g));
+            g=store.Load(out _);
+            Assert.IsEmpty(g.cars);
+            var car=g.offers[0];
+            Assert.IsTrue(g.Buy(car.id,car.ask));
+            g.Advance(15);
+            Assert.IsTrue(store.Save(g));
+            g=store.Load(out _);
+            g.Advance(24);
+            Assert.AreEqual(0,g.Customers);
+            g.Advance(1);
+            Assert.AreEqual(1,g.Customers);
+        }
+
+        [Test] public void ExistingCampaignWithoutArrivalTimesKeepsStockAndCash()
+        {
+            var g=Business.Showcase();
+            g.cash=1100000;
+            var json=JsonUtility.ToJson(g);
+            var legacy=System.Text.RegularExpressions.Regex.Replace(json,
+                @",""(firstPurchaseDay|nextBuyerMinute)"":\d+","");
+            Assert.AreNotEqual(json,legacy);
+            File.WriteAllText(Path.Combine(root,"galeri.json"),legacy);
+            var restored=store.Load(out _);
+            Assert.AreEqual(g.cash,restored.cash);
+            Assert.AreEqual(g.cars.Count,restored.cars.Count);
+            Assert.AreEqual(g.Customers,restored.Customers);
+            restored.Advance(20);
+            Assert.AreEqual(g.Customers+1,restored.Customers);
+        }
+
+        [Test] public void RoundTripPreservesState()
+        {
+            var g=Business.Showcase();
             g.Advance(1440);
             g.StartRace(g.cars[0].id,true);
             Assert.That(store.Save(g),Is.True);
@@ -51,7 +85,7 @@ namespace Kiyi.Tests
 
         [Test] public void RaceRecoveryCannotReverseWin()
         {
-            var g=Business.New();
+            var g=Business.Showcase();
             Assert.IsTrue(g.StartRace(g.cars[0].id,true));
             Assert.IsTrue(store.Save(g));
             Assert.IsTrue(g.EndRace(true));
@@ -65,7 +99,7 @@ namespace Kiyi.Tests
 
         [Test] public void AwayCarsHaveNoNewBuyers()
         {
-            var g=Business.New();
+            var g=Business.Showcase();
             foreach(var c in g.cars)c.buyers.Clear();
             g.Advance(240,c=>c==g.cars[1]);
             Assert.AreEqual(0,g.cars[0].buyers.Count);
@@ -74,7 +108,7 @@ namespace Kiyi.Tests
 
         [Test] public void NewCampaignCanRecoverArchivedFiles()
         {
-            Assert.That(store.Save(Business.New()),Is.True);
+            Assert.That(store.Save(Business.Showcase()),Is.True);
             Assert.That(store.Archive(),Is.True);
             Assert.That(store.Exists,Is.False);
             var saved=Directory.GetFiles(root,"galeri.json",SearchOption.AllDirectories);
@@ -85,7 +119,7 @@ namespace Kiyi.Tests
 
         [Test] public void DuplicateIdsAndUnknownModelsAreNotSaved()
         {
-            var g=Business.New();
+            var g=Business.Showcase();
             g.cars[0].model=1000;
             Assert.That(store.Save(g),Is.False);
             g.cars[0].model=0;
@@ -96,7 +130,7 @@ namespace Kiyi.Tests
 
         [Test] public void LostImageOnlyAffectsItsOwnListing()
         {
-            var g=Business.New();
+            var g=Business.Showcase();
             var c=g.cars[0];
             var t=new Texture2D(8,8,TextureFormat.RGB24,false);
             var data=t.EncodeToJPG();

@@ -9,6 +9,30 @@ namespace Kiyi
         CitizenStyle style;
         Mesh generated;
         float clock, phase, motion, voice, blinkIn, stride, lean, speed, hairSwing;
+        Buyer customer;
+        int attempts;
+        bool browsing, waiting, attending;
+        float inspect, patience, attention, greeting, refusal;
+
+        internal void ShowroomPose(Buyer buyer, bool first, bool nearby)
+        {
+            if (customer != buyer)
+            {
+                customer = buyer;
+                attempts = buyer?.attempts ?? 0;
+                refusal = 0;
+            }
+            browsing = first && buyer != null;
+            waiting = !first || buyer == null;
+            if (nearby && !attending && first) greeting = 1;
+            attending = nearby;
+        }
+
+        static float Pulse(float remaining)
+        {
+            float edge = Mathf.Clamp01(Mathf.Min(remaining, 1 - remaining) * 3.5f);
+            return edge * edge * (3 - 2 * edge);
+        }
 
         internal void Initialize(Mesh mesh, Transform[] skeleton, CitizenStyle appearance)
         {
@@ -54,9 +78,27 @@ namespace Kiyi
             float relax = Mathf.Sin(t * 1.33f) * (1 - motion);
             float emphasis = .5f + .5f * Mathf.Sin(t * 4.3f + Mathf.Sin(t * 2));
             float nod = Mathf.Sin(t * 6.1f) * emphasis;
+            if (talking && customer != null && customer.attempts != attempts)
+            {
+                attempts = customer.attempts;
+                refusal = 1;
+            }
+            refusal = talking ? Mathf.Max(0, refusal - dt / 1.18f) : 0;
+            greeting = Mathf.Max(0, greeting - dt / 1.55f);
+            float reject = Pulse(refusal);
+            float ease = 1 - Mathf.Exp(-5 * dt);
+            attention += ((attending || talking ? 1 : 0) - attention) * ease;
+            inspect += ((browsing ? 1 : 0) - inspect) * ease;
+            patience += ((waiting ? 1 : 0) - patience) * ease;
+            float idle = (1 - motion) * (1 - attention);
+            float study = idle * inspect * Pulse(Mathf.Repeat(t / 7.4f, 1));
+            float lookAround = idle * patience * Pulse(Mathf.Repeat(t / 8.9f, 1));
+            float wave = Pulse(greeting) * attention * (1 - voice) * (1 - motion);
             float hand = style.part * Mathf.Sin(2.67f * t);
-            float gesture = voice * style.manner;
+            float pause = Pulse(Mathf.Repeat(t / 5.3f, 1) * 3);
+            float gesture = voice * style.manner * (1 - .82f * pause) * (1 - reject);
             float twist = hand * gesture;
+            float scan = study * Mathf.Sin(t * 1.04f) + style.part * lookAround;
 
             var pelvisRot = Quaternion.Euler(0, 6 * gait + 2 * relax, -1.8f * shift + .7f * relax);
             var center = new Vector3(-.025f * shift + .024f * relax,
@@ -72,13 +114,17 @@ namespace Kiyi
             Plant(0, left - (center - delta), pelvisRot, leftPitch);
             Plant(1, right - (center + delta), pelvisRot, rightPitch);
 
-            var chest = Quaternion.Euler(3 * motion + lean + .7f * breath + gesture * (3 + nod),
-                -6.5f * gait - 2.4f * relax + 6 * twist, 2.1f * shift + 2.2f * relax - 1.5f * twist);
+            var chest = Quaternion.Euler(3 * motion + lean + .7f * breath + gesture * (3 + nod) + 10 * study - 6 * reject,
+                -6.5f * gait - 2.4f * relax + 6 * twist + 10 * scan,
+                2.1f * shift + 2.2f * relax - 1.5f * twist + style.part * (4 * study - 3 * wave));
             Bone(Joint.Spine).localRotation = Quaternion.Inverse(pelvisRot) * chest;
             float glance = (10 * Mathf.Sin(.88f * t) + 4.5f * Mathf.Sin(1.81f * t)) *
-                (1 - .64f * motion) * (1 - .84f * voice);
-            float pitch = 1.4f * breath + .9f * gait + 2.3f * Mathf.Sin(.63f * t) + 5 * gesture * nod;
-            var gaze = Quaternion.Euler(pitch, glance + 1.6f * gait, relax * 2 + 4 * twist);
+                (1 - .64f * motion) * (1 - .84f * attention);
+            glance += 23 * scan + reject * (13 + attempts * 3) * Mathf.Sin(13 * refusal);
+            float pitch = 1.4f * breath + .9f * gait + 2.3f * Mathf.Sin(.63f * t) + 5 * gesture * nod
+                + 21 * study + wave * (3 + 6 * Mathf.Sin(9 * greeting)) - 5 * reject;
+            var gaze = Quaternion.Euler(pitch, glance + 1.6f * gait,
+                relax * 2 + 4 * twist + style.part * (6 * study + 6 * pause * voice - 5 * reject));
             Bone(Joint.Head).localRotation = Quaternion.Inverse(chest) * gaze;
             hairSwing += (4.8f * shift - .7f * pitch + 1.8f * breath - hairSwing) * (1 - Mathf.Exp(-7 * dt));
             Bone(Joint.Hair).localRotation = Quaternion.Euler(hairSwing, -glance * .20f, hairSwing * .5f);
@@ -88,16 +134,37 @@ namespace Kiyi
                 int side = i * 2 - 1;
                 float address = gesture * (.53f + .47f * hand * side);
                 float beat = address * (.67f + .33f * emphasis);
-                float swing = side * (21 * gait + 4 * shift);
+                float swing = side * ((18 + 10 * style.manner) * gait + 4 * shift);
                 float rest = (1 - motion) * (1 - voice) * (.5f + .5f * side * style.part);
-                Bone(Joint.UpperArm + i).localRotation = Quaternion.Euler(
+                var shoulder = Quaternion.Euler(
                     6 - swing - 36 * beat + breath + rest * (4 + relax * 3), -side * 7 * beat,
                     side * (6.1f + 2 * motion + 14 * address + 1.2f * relax + rest * 1.5f));
-                Bone(Joint.Elbow + i).localRotation = Quaternion.Euler(
+                var elbow = Quaternion.Euler(
                     -14 - motion * 4 - Mathf.Max(0, swing * .26f) - 84 * address - 3 * breath - rest * (13 + relax * 6),
                     -side * (6 + 27 * beat), -side * (3 + 7 * address));
-                Bone(Joint.Wrist + i).localRotation = Quaternion.Euler(
+                var wrist = Quaternion.Euler(
                     3 + 9 * beat * nod + 2 * gait, side * (6 + 49 * beat), side * (4 - 15 * beat));
+
+                // The leading hand indicates a detail on the car, waves or counters an offer.
+                if (side == style.part)
+                {
+                    float point = study * (.72f + .24f * breath);
+                    shoulder = Quaternion.Slerp(shoulder, Quaternion.Euler(-40, -side * 16, side * 10), point);
+                    elbow = Quaternion.Slerp(elbow, Quaternion.Euler(-17, -side * 8, 0), point);
+                    float raise = wave + reject;
+                    float arc = wave * Mathf.Sin(16 * greeting);
+                    shoulder = Quaternion.Slerp(shoulder, Quaternion.Euler(-58, 0, side * 25), raise);
+                    elbow = Quaternion.Slerp(elbow, Quaternion.Euler(-119 + 42 * reject, -side * 9, side * 16 * arc), raise);
+                    wrist = Quaternion.Slerp(wrist, Quaternion.Euler(-6, -side * 79, side * 13 * arc), raise);
+                }
+                else
+                {
+                    shoulder = Quaternion.Slerp(shoulder, Quaternion.Euler(20, 0, side * 21), lookAround);
+                    elbow = Quaternion.Slerp(elbow, Quaternion.Euler(-68, -side * 47, 0), lookAround);
+                }
+                Bone(Joint.UpperArm + i).localRotation = shoulder;
+                Bone(Joint.Elbow + i).localRotation = elbow;
+                Bone(Joint.Wrist + i).localRotation = wrist;
             }
 
             blinkIn -= dt;
@@ -106,9 +173,10 @@ namespace Kiyi
             Bone(Joint.Eyes).localScale = new Vector3(1, open, 1);
             var brows = Bone(Joint.Brows);
             brows.SetLocalPositionAndRotation(new Vector3(0, .155f + .001f * breath +
-                gesture * (.002f + .005f * emphasis), .105f), Quaternion.Euler(0, 0, twist * 3));
+                gesture * (.002f + .005f * emphasis) + .007f * wave - .005f * reject, .105f),
+                Quaternion.Euler(0, 0, twist * 3 + style.part * 4 * reject));
             float syllable = Mathf.Sin(t * 23 + Mathf.Sin(7.1f * t) * 1.2f);
-            float mouth = voice * (.48f + .52f * emphasis) * (.5f + .5f * syllable);
+            float mouth = voice * (1 - pause) * (.48f + .52f * emphasis) * (.5f + .5f * syllable);
             Bone(Joint.Lip).localPosition = new Vector3(0, .057f - .013f * mouth, .110f);
         }
 

@@ -61,8 +61,8 @@ namespace Kiyi
             }
         }
 
-        public const int Solid=0, Lit=1, Gloss=2, Window=3, Glow=4;
-        readonly Surface[] surfaces={new(),new(),new(),new(),new()};
+        public const int Solid=0, Lit=1, Gloss=2, Window=3, Glow=4, Tile=5;
+        readonly Surface[] surfaces={new(),new(),new(),new(),new(),new(),new(),new()};
         readonly Dictionary<string,Color32> colors=new Dictionary<string,Color32>();
         readonly Transform root;
         readonly Material[] palette;
