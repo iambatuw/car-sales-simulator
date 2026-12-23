@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 namespace Kiyi
 {
     // Each site is merged into a handful of meshes, including the custom sign lettering.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     sealed class Structures
     {
         sealed class Surface

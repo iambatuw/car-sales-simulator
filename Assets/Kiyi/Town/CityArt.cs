@@ -6,6 +6,7 @@ using Random = System.Random;
 namespace Kiyi
 {
     /// <summary>All coordinates are metres in the town transform. The coast is south (-Z).</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static partial class CityArt
     {
         static Material night;

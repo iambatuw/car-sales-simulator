@@ -115,12 +115,12 @@ namespace Kiyi
             return true;
         }
 
-        public bool Work()
+        public bool Work(System.Predicate<Car> displayed=null)
         {
             if(lastWorkDay==day) return Reject("Bugünkü aracılık işi bitti.");
             lastWorkDay=day;
             Record("Araç teslim komisyonu",65000);
-            Advance(180);
+            Advance(180,displayed);
             return true;
         }
 
@@ -184,4 +184,3 @@ namespace Kiyi
         }
     }
 }
-

@@ -7,6 +7,7 @@ namespace Kiyi
     /// Builds each body and tire once per (model, upgrade) pair. Paint,
     /// registration, dirt and lamps vary per instance without copying a mesh.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class VehicleArt
     {
         internal static readonly Quaternion Flip = new Quaternion(0, 1, 0, 0);

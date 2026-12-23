@@ -8,6 +8,7 @@ namespace Kiyi
     /// Builds the complete outfit and face in the same neutral pose, in millimetres.
     /// The finished mesh belongs to one citizen. Staging buffers are reused on the main thread.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal sealed partial class CitizenModel
     {
         static readonly CitizenModel table = new CitizenModel();

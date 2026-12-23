@@ -22,7 +22,7 @@ namespace Kiyi
         void Awake()
         {
             Application.targetFrameRate=60;
-            store=new GameStore(Path.Combine(Application.persistentDataPath,"Kiyikent"));
+            store=new GameStore(Path.Combine(Application.persistentDataPath,Application.isEditor?"KiyikentEditor":"Kiyikent"));
             Game=Business.New();
             city=new GameObject("Kıyıkent • Dünya").transform;
             city.SetParent(transform,false);

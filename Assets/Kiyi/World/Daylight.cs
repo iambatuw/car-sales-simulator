@@ -8,6 +8,8 @@ namespace Kiyi
     public sealed class Daylight
     {
         readonly Light sun;
+        UniversalRenderPipelineAsset pipeline;
+        float previousScale,previousDistance;
         readonly Material sky;
         readonly Sites sites;
         readonly UniversalAdditionalCameraData data;
@@ -57,6 +59,12 @@ namespace Kiyi
             data.renderPostProcessing=tier!=0;
             if(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
+                if(!pipeline)
+                {
+                    pipeline=urp;
+                    previousScale=urp.renderScale;
+                    previousDistance=urp.shadowDistance;
+                }
                 urp.renderScale=tier==0?.75f:tier==1?.9f:1;
                 urp.shadowDistance=tier==0?32:tier==1?55:84;
             }
@@ -92,6 +100,11 @@ namespace Kiyi
         public void Dispose()
         {
             if(RenderSettings.skybox==sky) RenderSettings.skybox=null;
+            if(pipeline)
+            {
+                pipeline.renderScale=previousScale;
+                pipeline.shadowDistance=previousDistance;
+            }
             Object.Destroy(sky);
         }
     }

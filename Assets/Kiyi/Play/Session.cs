@@ -1,0 +1,347 @@
+using System;
+using System.IO;
+using UnityEngine;
+using Key = Kiyi.InputBindings.Button;
+
+namespace Kiyi
+{
+    public enum Page
+    {
+        Title, Walk, Pause, Help, Settings, Map, Office, Stock, Buy, Customer, Car, Report, Photo,
+        Properties, PaintShop, Shop, Service, Race, Stake, Result, LeaveRace, Reset, Ledger, Day, ConfirmSale
+    }
+
+    public sealed partial class KiyiGame
+    {
+        public Page ScreenMode {get;private set;}
+        public Vector3 Position => driving!=null?driving.Transform.position:foot;
+        public bool Driving => driving!=null;
+        public int Route => route;
+        public float Speed => speed;
+        public int CurrentGate => race?.gate??-1;
+        public bool Playing => started;
+        Page parentPage, reportFrom, confirmFrom, helpReturn;
+        Kit ui;
+        InputBindings keys;
+        GameAudio sound;
+        DriveEffects effects;
+        StreetMotion traffic;
+        Album album;
+        bool started, hasSave, wasRecovered;
+        Business pending;
+        float music,fx,sensitivity,clockRemainder,autoSave;
+        float hintTime,ignoreLook;
+        int quality;
+        RectTransform layer,toast;
+        DisplayCar driving;
+        Car selected;
+        Shopper partner;
+        int price,browse,site,route=-1,styleWall,styleFloor,stylePattern,paint,selectedIndex;
+        string reply="",lastResult="";
+        float speed,steer,walkTime,yaw,pitch,driveYaw,drivePitch,stepMeter,distanceDriven;
+        Vector3 foot;
+        bool reversingCam,lights;
+        Circuit race;
+        VehicleView rivalView;
+        float countdown,pace;
+        bool didWin;
+        bool OnRoad => ScreenMode==Page.Walk;
+        bool IsTitle => ScreenMode==Page.Title||(!started&&ScreenMode!=Page.Walk);
+        bool IsPreview => ScreenMode==Page.Properties||ScreenMode==Page.PaintShop;
+        float StepTime => Time.unscaledTime;
+
+        partial void SetupPlay()
+        {
+            keys=new InputBindings();
+            ui=new Kit(transform);
+            layer=ui.Group(ui.frame,0,0,ui.W,ui.H,"Sayfalar");
+            sound=gameObject.AddComponent<GameAudio>();
+            music=PlayerPrefs.GetFloat("Music",.42f);
+            fx=PlayerPrefs.GetFloat("Effects",.78f);
+            sensitivity=PlayerPrefs.GetFloat("Sensitivity",.117f);
+            quality=Mathf.Clamp(PlayerPrefs.GetInt("Quality",1),0,2);
+            ApplySettings();
+            ui.tap=()=>sound.Play("click");
+            effects=new DriveEffects(city);
+            traffic=new StreetMotion(city);
+            album=new Album(View,store,city);
+            ReadSave();
+            Show(Page.Title);
+        }
+
+        void ApplySettings()
+        {
+            sound.SetVolume(music,fx);
+            Sun.Quality(quality);
+            PlayerPrefs.SetFloat("Music",music);
+            PlayerPrefs.SetFloat("Effects",fx);
+            PlayerPrefs.SetFloat("Sensitivity",sensitivity);
+            PlayerPrefs.SetInt("Quality",quality);
+        }
+
+        void ReadSave()
+        {
+            pending=store.Load(out wasRecovered);
+            hasSave=pending!=null;
+        }
+
+        public void Begin(bool resume)
+        {
+            if(resume&&!hasSave) return;
+            var g=resume ? pending : Business.New();
+            if(g==null) return;
+            bool cancelledRace=g.raceCar!=0;
+            if(cancelledRace) g.EndRace(false);
+            if(!resume&&store.Exists)
+            {
+                // Isolate the previous campaign so a new game cannot reuse old car photographs.
+                if(!store.Archive()) { Notify("Önceki kayıt arşivlenemedi. Yeni oyun başlatılmadı.",true);return; }
+            }
+            Actors.Clear();
+            Game=g;
+            for(int i=0;i<=TownMap.Market;i++) Sites.Build(i,Game);
+            Actors=new ShowroomActors(city,Game);
+            album.Clear();
+            LightTime();
+            driving=null; speed=steer=distanceDriven=clockRemainder=0;
+            race=null;partner=null; route=-1;
+            started=true;
+            foot=TownMap.Centre(Game.activeShop)+new Vector3(-3.83f,0,-9.55f);
+            yaw=11; pitch=4;
+            Show(Page.Walk);
+            if(!Save()) return;
+            if(cancelledRace) Notify("Yarım kalan yarış hükmen kaybedildi. "+Game.message,true);
+            else if(resume&&wasRecovered) Notify("Kayıt yedekten kurtarıldı.");
+            else Notify(resume?"Galerine hoş geldin.":"İlk müşterine yaklaş ve E ile konuş.   •   H ile rehberi aç.");
+        }
+
+        bool Save()
+        {
+            if(!started) return false;
+            autoSave=0;
+            if(store.Save(Game)) return true;
+            Notify("Kaydedilemedi. "+store.Error,true);
+            return false;
+        }
+
+        void ToTitle()
+        {
+            if(race!=null) return;
+            if(started&&!Save()) return;
+            started=false;
+            driving=null;
+            speed=0;
+            partner=null;
+            ReadSave();
+            Actors.Refresh(true);
+            Show(Page.Title);
+        }
+
+        void Quit()
+        {
+            if(started&&!Save())return;
+            PlayerPrefs.Save();
+            #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying=false;
+            #else
+            Application.Quit();
+            #endif
+        }
+
+        void OnApplicationQuit()
+        {
+            if(started) Save();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if(!focused && Application.isPlaying && started && OnRoad) Show(Page.Pause);
+            if(focused && keys!=null) { LockCursor(); ignoreLook=.16f; }
+        }
+
+        void LockCursor()
+        {
+            bool captured=OnRoad||ScreenMode==Page.Photo;
+            Cursor.lockState=captured?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.visible=!captured;
+        }
+
+        partial void DisposePlay()
+        {
+            keys?.Dispose();
+            album?.Clear();
+            PlayerPrefs.Save();
+        }
+
+        void Show(Page page)
+        {
+            if(ScreenMode==Page.PaintShop && page!=Page.PaintShop) Sites.Build(Game.activeShop,Game);
+            if(page==Page.PaintShop && ScreenMode!=page) InitDecor();
+            ScreenMode=page;
+            ignoreLook=.11f;
+            if(page==Page.Walk)
+            {
+                partner=null;
+                if(driving==null) FootCamera();
+                else Follow(1);
+            }
+            if(page==Page.Title) { foreach(var person in Actors.people) person.model.gameObject.SetActive(false); Sun.Set(14.4f); CityArt.SetNight(0); TitleCamera(); }
+            LockCursor();
+            Draw();
+        }
+
+        void Draw()
+        {
+            Kit.Clear(layer);
+            album.Trim();
+            Kit.Place(layer,0,0,ui.W,ui.H);
+            if(ScreenMode==Page.Walk) { BuildHud();BuildMarkers();return; }
+            if(ScreenMode==Page.Photo) { PhotoFrame();return; }
+            var content=ui.Group(layer,(ui.W-1440)*.5f,(ui.H-810)*.5f,1440,810,"Sayfa");
+            switch(ScreenMode)
+            {
+                case Page.Title: Title(content); break;
+                case Page.Pause: Pause(content); break;
+                case Page.Help: Guide(content); break;
+                case Page.Settings: Settings(content); break;
+                case Page.Reset: ConfirmNew(content); break;
+                case Page.Map: MapPage(content); break;
+                case Page.Office: case Page.Stock: case Page.Shop: case Page.Ledger: case Page.Day: Computer(content);break;
+                case Page.Buy: case Page.Customer: case Page.Car: Trade(content);break;
+                case Page.Report: Report(content);break;
+                case Page.ConfirmSale: SaleWarning(content);break;
+                case Page.Properties: PropertyPage(content);break;
+                case Page.PaintShop: DesignPage(content);break;
+                case Page.Service: Workshop(content);break;
+                case Page.Race: case Page.Stake: case Page.LeaveRace: case Page.Result: RacePage(content);break;
+            }
+        }
+
+        void Back()
+        {
+            switch(ScreenMode)
+            {
+                case Page.Result: if(!settled && !(settled=Save())) return; Show(Page.Walk);break;
+                case Page.Title: break;
+                case Page.Walk: Show(Page.Pause);break;
+                case Page.Settings: case Page.Help: Show(helpReturn);break;
+                case Page.Reset: Show(confirmFrom);break;
+                case Page.Report: Show(reportFrom);break;
+                case Page.ConfirmSale: Show(Page.Customer);break;
+                case Page.Stock: Show(atComputer?Page.Office:Page.Walk);break;
+                case Page.PaintShop: Show(Page.Shop);break;
+                case Page.Shop: case Page.Ledger: case Page.Day: browse=0;Show(Page.Office);break;
+                case Page.Buy: case Page.Car: case Page.Properties: Show(parentPage);break;
+                case Page.Stake: Show(Page.Race);break;
+                case Page.LeaveRace: Show(Page.Pause);break;
+                case Page.Photo: Show(Page.Walk);break;
+                default: Show(Page.Walk);break;
+            }
+        }
+
+        partial void TickPlay(float dt)
+        {
+            if(ui==null) return;
+            if(ui.Resize()) Draw();
+            if(hintTime>0 && (hintTime-=dt)<=0 && toast) toast.gameObject.SetActive(false);
+            ignoreLook=Mathf.Max(0,ignoreLook-dt);
+            if(keys.Hit(Key.Back)) Back();
+            else if(ScreenMode==Page.Title)
+            {
+                TitleCamera();
+                if(keys.Hit(Key.Dash)) { if(hasSave) Begin(true); else NewGame(); }
+            }
+            else if(ScreenMode==Page.Photo) PhotoControl(dt);
+            else if(OnRoad) FreePlay(dt);
+            else if(ScreenMode==Page.Map && keys.Hit(Key.Map)) Back();
+            else if(ScreenMode==Page.Help && keys.Hit(Key.Help)) Back();
+            else if(ScreenMode==Page.Stock && keys.Hit(Key.Tab)) Show(Page.Walk);
+            else if(ScreenMode==Page.Customer&&partner!=null)
+                partner.model.Animate(0,true,dt);
+            bool moving=OnRoad||ScreenMode==Page.Title;
+            if(moving)
+            {
+                Sites.Tick(dt);
+                if(!IsTitle) Actors.Tick(dt,View.transform.position,-1,Sun.IsNight,driving?.car.id??0);
+                traffic.Tick(dt,IsTitle?TownMap.Centre(Game.activeShop):Position,Driving,Sun.IsNight,race!=null);
+            }
+            sound.Tick(IsTitle,!moving,Driving,speed,Mathf.Abs(keys.move.y),driving?.car.model??0,Sun.IsNight,dt);
+            effects.Tick(driving?.Transform,speed,steer,keys.brake,moving?dt:0);
+            if(OnRoad) { UpdateHud();UpdateMarkers(); }
+            keys.FrameEnd();
+        }
+
+        void FreePlay(float dt)
+        {
+            if(keys.Hit(Key.Help)){helpReturn=Page.Walk;Show(Page.Help);return;}
+            if(keys.Hit(Key.Map)&&race==null) {site=route>=0?route:Game.activeShop;Show(Page.Map);return;}
+            if(keys.Hit(Key.Tab)&&race==null&&!Driving) {OpenOffice(Page.Stock,true);return;}
+            if(!Application.isEditor && Cursor.lockState!=CursorLockMode.Locked) LockCursor();
+            if(race==null)
+            {
+                clockRemainder+=dt;
+                if(clockRemainder>=1f)
+                {
+                    int minutes=(int)clockRemainder;
+                    clockRemainder-=minutes;
+                    Advance(minutes);
+                }
+                autoSave+=dt;
+                if(autoSave>40) Save();
+                if(route>=0 && (TownMap.TravelPoint(route)-Position).sqrMagnitude<75)
+                {Notify(TownMap.Places[route]+" • Hedefe ulaştın.");route=-1;}
+            }
+            if(Driving) Drive(dt); else Walk(dt);
+        }
+
+        bool OnDisplay(Car c) => c!=driving?.car && Actors.Vehicle(c.id)?.Away==false;
+
+        void Advance(int minutes)
+        {
+            int oldDay=Game.day, oldQueue=Game.Customers;
+            Game.Advance(minutes,OnDisplay);
+            LightTime();
+            if(Game.day!=oldDay)
+            {
+                Sites.Build(TownMap.Market,Game);
+                RefreshStock();
+                if(!Save())return;
+                Notify(Game.MarketOpen?"Cumartesi • Oto pazarı açıldı!":"Yeni gün • Bireysel ilanlar yenilendi.");
+            }
+            else if(oldQueue!=Game.Customers) Actors.Queue(false,driving?.car.id??0);
+        }
+
+        void RefreshStock(bool reset=false)
+        {
+            int id=driving?.car.id??0;
+            Vector3 p=Position;
+            Quaternion dir=driving!=null?driving.Transform.rotation:Quaternion.identity;
+            Actors.Refresh(reset);
+            if(id!=0)
+            {
+                driving=Actors.Vehicle(id);
+                if(driving!=null)
+                {
+                    driving.Transform.SetPositionAndRotation(p,dir);
+                    driving.box.enabled=false;
+                    Actors.Queue(false,id);
+                }
+            }
+            Physics.SyncTransforms();
+            if(!Driving && !CarMotion.Walkable(foot)) foot=TownMap.Entry(Game.activeShop);
+        }
+
+        void Notify(string value,bool warn=false)
+        {
+            if(string.IsNullOrWhiteSpace(value)||ui==null) return;
+            if(toast) {toast.gameObject.SetActive(false);Destroy(toast.gameObject);}
+            float w=Mathf.Clamp(92+value.Length*10.1f,310,940);
+            toast=ui.Group(ui.frame,(ui.W-w)*.5f,98,w,49,"Bildirim");
+            ui.Fill(toast,0,0,w,49,Palette.Night,.97f,9);
+            ui.Fill(toast,0,7,4,35,warn?Palette.Sun:Palette.Aqua,1,2);
+            ui.Icon(toast,warn?Symbol.Bolt:Symbol.Check,14,13,23,warn?Palette.Sun:Palette.Aqua);
+            ui.Txt(toast,value,48,0,w-61,49,18,Palette.White,TypeFace.Bold,TextAnchor.MiddleCenter);
+            hintTime=warn?4.5f:3.35f;
+        }
+    }
+}

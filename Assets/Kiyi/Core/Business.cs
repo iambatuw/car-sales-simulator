@@ -67,7 +67,7 @@ namespace Kiyi
                     offers.Add(Car.Generate(nextId++,i==0?0:(i*7+day)%Catalog.Models.Length,Source.Market,r.Next()));
         }
 
-        public void Advance(int delta)
+        public void Advance(int delta,System.Predicate<Car> displayed=null)
         {
             if(delta<=0) return;
             while(delta>0)
@@ -86,7 +86,7 @@ namespace Kiyi
                 foreach(var c in cars)
                 {
                     int interval = c.listed ? 20 : 100;
-                    if(c.buyers.Count>=3 || minutes%interval!=0) continue;
+                    if(c.buyers.Count>=3 || minutes%interval!=0 || (displayed!=null&&!displayed(c))) continue;
                     if(c.ask>c.Value*1.20 && minutes%120!=0) continue;
                     Queue(c,(Interest)((nextId+day+minutes/20)%3));
                 }
@@ -208,4 +208,3 @@ namespace Kiyi
         }
     }
 }
-

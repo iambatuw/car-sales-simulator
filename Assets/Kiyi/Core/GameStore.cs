@@ -41,6 +41,38 @@ namespace Kiyi
             }
         }
 
+        public bool Archive()
+        {
+            string destination=Path.Combine(root,"Arsiv",DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(destination);
+                foreach(string path in new[]{main,backup})
+                    if(File.Exists(path)) File.Copy(path,Path.Combine(destination,Path.GetFileName(path)));
+                string album=Path.Combine(destination,"Fotograflar");
+                if(Directory.Exists(photos)) Directory.Move(photos,album);
+                try
+                {
+                    File.Delete(backup);
+                    File.Delete(main);
+                }
+                catch
+                {
+                    if(Directory.Exists(album)) Directory.Move(album,photos);
+                    string copy=Path.Combine(destination,"galeri.bak");
+                    if(!File.Exists(backup)&&File.Exists(copy)) File.Copy(copy,backup);
+                    throw;
+                }
+                Error=null;
+                return true;
+            }
+            catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Error=ex.Message;
+                return false;
+            }
+        }
+
         public bool Save(Business g)
         {
             if(!Valid(g)) { Error="Kayıt verisi tutarsız."; return false; }
@@ -54,12 +86,19 @@ namespace Kiyi
                     file.Write(json,0,json.Length);
                     file.Flush(true);
                 }
+                var prior=Read(main);
                 if(!File.Exists(main)) File.Move(tmp,main);
                 else
                 {
                     // Never rotate a corrupted primary over the last usable copy.
-                    bool usable=Read(main)!=null;
-                    File.Replace(tmp,main,usable?backup:null);
+                    File.Replace(tmp,main,prior!=null?backup:null);
+                }
+                // Both checkpoints must agree on the stake, even after a corrupt primary.
+                if(g.raceCar!=0 || (prior??Read(backup))?.raceCar>0)
+                {
+                    File.Copy(main,tmp);
+                    if(File.Exists(backup)) File.Replace(tmp,backup,null);
+                    else File.Move(tmp,backup);
                 }
                 Error=null;
                 return true;
@@ -132,4 +171,3 @@ namespace Kiyi
         }
     }
 }
-

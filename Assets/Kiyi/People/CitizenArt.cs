@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Kiyi
 {
     /// <summary>Creates a dressed, rigged adult. The caller owns position, facing and locomotion.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class CitizenArt
     {
         static Material cloth;

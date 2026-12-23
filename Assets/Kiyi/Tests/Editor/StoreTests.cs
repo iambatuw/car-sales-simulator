@@ -49,6 +49,40 @@ namespace Kiyi.Tests
             Assert.That(store.Load(out _).day,Is.EqualTo(1));
         }
 
+        [Test] public void RaceRecoveryCannotReverseWin()
+        {
+            var g=Business.New();
+            Assert.IsTrue(g.StartRace(g.cars[0].id,true));
+            Assert.IsTrue(store.Save(g));
+            Assert.IsTrue(g.EndRace(true));
+            Assert.IsTrue(store.Save(g));
+            File.WriteAllText(Path.Combine(root,"galeri.json"),"{}");
+            var recovered=store.Load(out bool usedBackup);
+            Assert.IsTrue(usedBackup);
+            Assert.AreEqual(0,recovered.raceCar);
+            Assert.AreEqual(4,recovered.cars.Count);
+        }
+
+        [Test] public void AwayCarsHaveNoNewBuyers()
+        {
+            var g=Business.New();
+            foreach(var c in g.cars)c.buyers.Clear();
+            g.Advance(240,c=>c==g.cars[1]);
+            Assert.AreEqual(0,g.cars[0].buyers.Count);
+            Assert.Greater(g.cars[1].buyers.Count,0);
+        }
+
+        [Test] public void NewCampaignCanRecoverArchivedFiles()
+        {
+            Assert.That(store.Save(Business.New()),Is.True);
+            Assert.That(store.Archive(),Is.True);
+            Assert.That(store.Exists,Is.False);
+            var saved=Directory.GetFiles(root,"galeri.json",SearchOption.AllDirectories);
+            Assert.That(saved.Length,Is.EqualTo(1));
+            var archived=new GameStore(Path.GetDirectoryName(saved[0]));
+            Assert.That(archived.Load(out _).cars.Count,Is.EqualTo(3));
+        }
+
         [Test] public void DuplicateIdsAndUnknownModelsAreNotSaved()
         {
             var g=Business.New();
@@ -79,4 +113,3 @@ namespace Kiyi.Tests
         }
     }
 }
-
