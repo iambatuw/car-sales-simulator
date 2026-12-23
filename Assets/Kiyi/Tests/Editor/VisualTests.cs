@@ -6,6 +6,28 @@ namespace Kiyi.Tests
 {
     public class VisualTests
     {
+        [Test] public void GroveMeshesMatchTheSpeciesOrderAndReduceDetail()
+        {
+            using var data=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>("Grove").bytes));
+            foreach(Plant plant in System.Enum.GetValues(typeof(Plant)))
+            {
+                int last=int.MaxValue;
+                int levels=plant is Plant.Olive or Plant.Judas or Plant.Cypress ? 3 : 2;
+                for(int i=0;i<levels;i++)
+                {
+                    int vertices=data.ReadInt32(),indices=data.ReadInt32();
+                    Assert.That(vertices,Is.InRange(3,300000));
+                    Assert.That(indices%3,Is.Zero);
+                    Assert.That(indices,Is.InRange(3,Mathf.Min(last-1,600000)));
+                    last=indices;
+                    data.BaseStream.Position+=vertices*15L;
+                    int largest=0;
+                    for(int j=0;j<indices;j++) largest=Mathf.Max(largest,data.ReadInt32());
+                    Assert.That(largest,Is.EqualTo(vertices-1));
+                }
+            }
+            Assert.That(data.BaseStream.Position,Is.EqualTo(data.BaseStream.Length));
+        }
         [Test] public void SitesOccupyDistinctRoadBlocks()
         {
             var plots=new HashSet<Vector3>();

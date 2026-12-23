@@ -18,12 +18,12 @@ footer{display:flex;justify-content:space-between;gap:1rem;padding:12px 0;text-a
 <footer><strong>Önce</strong>Görüntüyü karşılaştırmak için çizgiyi sürükle veya yön tuşlarını kullan.<strong>Sonra</strong></footer>
 <script>
 const find=s=>document.querySelector(s);
-for(const [file,label] of Object.entries({cadde:'Cadde',ofis:'Ofis',araba:'Spor otomobil',bahce:'Bahçe'})){
+for(const [file,label] of Object.entries({agaclar:'Ağaçlar',cadde:'Cadde',ofis:'Ofis',araba:'Spor otomobil',bahce:'Bahçe'})){
  const b=document.createElement('button');
  b.textContent=label;
  b.onclick=()=>{
   for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',other===b);
-  find('#now').src='gorseller/'+file+'.png';
+  find('#now').src='gorseller/'+(file==='agaclar'?'cadde':file)+'.png';
   find('#old').src='gorseller/'+file+'-once.png';
  };
  find('nav').append(b);

@@ -1,8 +1,8 @@
 """Blender 5: generate isolated, editable Kıyı planting study and export colour meshes.
 Set OUTPUT_PATH to Assets/Kiyi/Resources/Grove.bytes, then run in Blender.
 """
-import bpy, math, random, struct, pathlib
-from math import pi, sin, cos, sqrt
+import bpy, random, struct
+from math import pi, sin, cos
 from mathutils import Vector as V
 scene=bpy.data.scenes.new("Kıyı • Fidanlık")
 bpy.context.window.scene=scene
@@ -57,7 +57,6 @@ def mass(p,r,h,pal,n=6):
 bark=['593A2B','805335','9A6744','75472B','976346','604330']
 green=['14533F','207044','388348','64A743','8DBB53']
 olive=['294C35','396E45','53844A','83A843','AFC765']
-pink=['73364B','AD3C59','DC4973','F4778D','FFABB2']
 def palm(low):
     def stem(t):
         return V((.49*t*t-.10*t,.21*sin(t*4),6*t))
@@ -99,40 +98,158 @@ def palm(low):
                 else:
                     hinge=(base+tip)*.5+Z*.108
                     quad(base,hinge,tip,end,leaf if j%4 else pick(green[1:4]))
-def canopy(low,kind):
-    cyp=kind==1
-    pal=[ '103F38','145438','1F6642','337E46','51934B'] if cyp else olive if kind==0 else pink
-    fork=V((.13,.08,2.45))
-    beam(O,fork,.28,.164,bark,7)
-    if not low:
-        for j in range(6):
-            beam(O+Z*.69,vec(j*1.05)*.63,.13,.045,bark,5)
-    beam(fork,fork+Z*3,.17,.045,bark,5)
-    for i in range(10 if cyp else 8):
-        a=i*2.4
-        v=vec(a)
-        if cyp:
-            p=Z*(1.75+i*.69)+v*.14
-            radius=1.08*(1-i*.062)
+# A continuous fluted trunk, with shared rings through each change of direction.
+wood=['574439','735A44','857059','6E5641','594637','89735C','6B5340']
+sage=['28462F','395E36','53773C','638742','78994B','8EAA58','9CB36A','AFC683']
+spruce=['0C342B','114734','145338','23643E','33744A','468953','629D59','83AC58']
+bloom=['8C3051','AF385E','CC4672','DD5681','EC6896','F380A2','FE9CBA','FFBACA']
+def stem(nodes,radii,n):
+    previous=None
+    for j,(center,radius) in enumerate(zip(nodes,radii)):
+        axis=(nodes[min(j+1,len(nodes)-1)]-nodes[max(0,j-1)]).normalized()
+        x=axis.orthogonal().normalized() if not j else axis.cross(x.cross(axis)).normalized()
+        y=axis.cross(x)
+        ring=[]
+        for k in range(n):
+            a=tau*k/n+.14*j
+            ring.append(center+(x*cos(a)+y*sin(a))*radius*(1+.13*sin(k*4.4+j*.4)))
+        if previous:
+            for k in range(n):
+                quad(previous[k-1],previous[k],ring[k],ring[k-1],wood[k%7])
+        previous=ring
+
+def foil(p,d,width,col,style):
+    # Folded blade, midrib, curved margins and tapered tip.
+    tangent=d.normalized()
+    s=tangent.cross(Z).normalized()
+    n=s.cross(tangent)
+    roll=R(-1.08,1.08)
+    side=(s*cos(roll)+n*sin(roll))*width
+    up=(n*cos(roll)-s*sin(roll))*width
+    a=p+d*.32+up*.38
+    b=p+d*.69+up*.31
+    end=p+d
+    for sign in (1,-1):
+        first=len(faces)
+        edge=side*sign
+        if style==2:
+            l=a+edge*.78-d*.26
+            m=a+edge+up*.16
+            r=b+edge*.59
+            tri(p,l,a,col)
+            quad(a,l,m,b,col)
+            tri(b,m,r,col)
         else:
-            p=fork+v*R(1.15,1.97)*(1-i*.065)+Z*(1.02+i*.38)
-            radius=R(1.12,1.51)
-            start=fork+Z*(i*.18)
-            elbow=start*.32+p*.68-Z*.32
-            beam(start,elbow,.132,.078,bark,5)
-            beam(elbow,p,.079,.025,bark,4)
-        mass(p,radius,1.45 if cyp else 1.18,pal,4 if low else 8)
-        if low: continue
-        for k in range(8):
-            d=vec(k*2.4+i)
-            q=p+d*radius*.79+Z*R(-.67,.85)
-            mass(q,radius*R(.32,.56),.69 if not cyp else .88,pal,5)
-            for l in range(13):
-                vx=vec(l*2.4)
-                edge=q+vx*radius*R(.25,.47)+Z*R(-.35,.5)
-                for j in range(2):
-                    u=vec(l*2.4+j*1.9-.7)
-                    tri(edge-u*.12,edge+u*R(.21,.38)+Z*R(-.13,.23),edge+Z*.19,pick(pal[1:]))
+            l=a+edge*.87
+            r=b+edge*.78
+            tri(p,l,a,col)
+            quad(a,l,r,b,col)
+        tri(b,r,end,col)
+        if sign<0:
+            faces[first:]=[(a,c,b,t) for a,b,c,t in faces[first:]]
+
+def cluster(p,v,kind,lod,seed):
+    rng.seed(seed)
+    pink=kind==2
+    conifer=kind==1
+    pal=spruce if conifer else sage
+    brightness=R(-.9,.8)+min(1,p.z/5-.4)
+    count=(15,9,4)[lod]
+    for k in range(count):
+        t=(k+.25)/count
+        base=p+v*t
+        side=vec(k*2.4+seed)
+        shade=max(0,min(7,int(2+t*3+brightness+R(-1.8,1.8))))
+        col=pal[shade]
+        if pink and seed%4!=0: col=bloom[shade]
+        if conifer:
+            d=(side*.42+Z*R(.74,1.25)+v*.44)*R(.19,.36)
+            w=(.043,.095,.16)[lod]
+        elif pink:
+            d=(side+Z*R(-.68,.9)+v*.6)*R(.16,.29)
+            w=(.09,.119,.208)[lod]
+        else:
+            d=(side+Z*R(-.59,.87)+v*.55)*R(.25,.405)
+            w=(.047,.094,.18)[lod]
+        if lod:
+            s=d.normalized().cross(Z).normalized()*w
+            s+=Z*R(-w,w)
+            mid=base+d*.43
+            quad(base,mid-s,base+d*1.26,mid+s,col)
+        elif conifer:
+            s=d.normalized().cross(Z).normalized()*w
+            spine=base+d*.51
+            quad(base,spine-s*.4,base+d,spine+s*.4,col)
+            for j in (-1,1):
+                for step in range(3):
+                    q=base+d*(.065+step*.18)
+                    tip=q+d*(.43-step*.04)+s*j*(1.35-step*.24)
+                    tri(q,tip,q+d*.25,col if step<2 else spruce[min(7,shade+1)])
+        elif pink and col in bloom:
+            # Five cupped petals on short stalks.
+            w*=.69
+            center=base+d*.22
+            u=d.normalized().cross(Z).normalized()
+            y=d.normalized().cross(u)
+            for j in range(5):
+                a=j*tau/5
+                e=(u*cos(a)+y*sin(a))*w
+                r=(y*cos(a)-u*sin(a))*w*.56
+                m=center+e*.78
+                hue=bloom[min(7,shade+j%2)]
+                tip=center+e+d*.115
+                tri(base,m-r,m+r,hue)
+                quad(m-r,tip-r*.64,tip+r*.64,m+r,hue)
+                tri(base,base+e*.24+d*.085,base+r*.35+d*.08,'FFDC86')
+        else: foil(base,d,w,col,kind)
+
+def canopy(lod,kind):
+    cyp=kind==1
+    trunk=[O,Z*.34+vec(.8)*.06,Z*1.24+vec(.5)*.17,Z*1.99+vec(1.9)*.14,Z*2.49+vec(3)*.18]
+    if cyp: trunk=[Z*z+vec(z)*.046 for z in (0,.34,1.3,3.6,6.6,9)]
+    if kind==2:
+        trunk=[O,Z*.32-vec(.3)*.05,Z*1.13-vec(.7)*.16,Z*1.74-vec(.3)*.08,Z*2.25+vec(.2)*.12]
+    stem(trunk,[.34,.22,.164,.11,.065,.01] if cyp else [.46,.292,.238,.214,.175],(16,9,6)[lod])
+    if not lod:
+        for i in range(8):
+            v=vec(i*2.4)
+            stem([trunk[1]+Z*.22+v*.135,v*.29+Z*.114,v*R(.44,.74)-Z*.018],[.104,.112,.013],6)
+    # Plan all scaffolds before the foliage pass so every LOD has the same crown.
+    rng.seed(351+kind*70)
+    sprays=[]
+    for i in range(66 if cyp else 10):
+        a=i*2.4+R(-.25,.25)
+        f=vec(a)
+        if cyp:
+            t=i/66
+            p=Z*(1.08+t*6.27)
+            elbow=p+f*(1-t**2*.96)*R(.48,.68)+Z*.32
+            tip=elbow+Z*R(.55,1.12)*(1-t*.53)+f*.094
+            stem([p,elbow,tip],[.052,.024,.006],3)
+        else:
+            p=trunk[3 if i<4 else 4]
+            tip=p+f*(2.04-i*.127)*R(.8,1.21)+Z*(.85+i*.338)
+            if kind==2: tip=p+f*(1.94-i*.08)*R(.88,1.24)+Z*(1.03+i*.287)
+            elbow=p.lerp(tip,.48)+vec(a+1.57)*R(-.38,.38)-Z*.18
+            stem([p,p.lerp(elbow,.67),elbow.lerp(tip,.12),elbow.lerp(tip,.46),tip],[.117,.091,.074,.05,.02],(8,5,3)[lod])
+        for j in range(5 if cyp else 8):
+            v=vec(a+2.4*j)
+            start=elbow.lerp(tip,j/8)
+            if cyp:
+                start=p.lerp(elbow,.58+j*.101)
+                end=start+v*R(.13,.33)*(1-t**4)+Z*R(.26,.71)
+            else:
+                end=start+v*R(.43,.97)+Z*R(-.21,.82)
+            if lod<2: beam(start,end,.022 if cyp else .043,.008,wood,3)
+            for k in range(2 if cyp else 7):
+                u=vec(k*2.4+j)
+                root=start.lerp(end,.42+.58*k/(1 if cyp else 6))
+                axis=u*R(.13,.29)*(1-t**4)+Z*R(.39,.76) if cyp else u*R(.34,.6)+Z*R(-.13,.6)
+                sprays.append((root,axis))
+    for seed,(root,axis) in enumerate(sprays):
+        if lod==2 and seed%2: continue
+        if lod==0: beam(root,root+axis,.009,.002,wood,3)
+        cluster(root,axis,kind,lod,seed+kind*1300)
 def blade(p,v,h,w,pal):
     s=V((-v.y,v.x,0)).normalized()*w
     m=p+v*.47+Z*h*.79
@@ -191,11 +308,11 @@ def show(name,offset):
     obj=bpy.data.objects.new(name,mesh)
     scene.collection.objects.link(obj)
     obj.location=offset
-names=['KIYI_Palm','KIYI_Olive','KIYI_Cypress','KIYI_Judas','KIYI_Rose','KIYI_Amber','KIYI_Agave']
-positions=[(-7,0,0),(-1,0,0),(3.3,0,0),(8,0,0),(-1,-4,0),(.2,-4,0),(1.6,-4,0)]
+names=['Kiyi_Palm','Kiyi_Olive','Kiyi_Cypress','Kiyi_Judas','Kiyi_Rose','Kiyi_Amber','Kiyi_Agave']
+positions=[(-8,0,0),(-1,0,0),(3.3,0,0),(8,0,0),(.3,-4,0),(1.36,-4,0),(2.4,-4,0)]
 with open(OUTPUT_PATH,'wb') as out:
     for i,name in enumerate(names):
-        for low in (False,True):
+        for low in range(3 if 1<=i<=3 else 2):
             faces.clear()
             rng.seed(834+i)
             if i==0: palm(low)
@@ -204,16 +321,24 @@ with open(OUTPUT_PATH,'wb') as out:
             faces[:]=[(a,b,c,t) for a,b,c,t in faces if (b-a).cross(c-a).length_squared>1e-12]
             print(name,low,len(faces))
             if not low: show(name,positions[i])
-            out.write(struct.pack('<i',len(faces)*3))
+            vertices={}
+            indices=[]
             for a,b,c,t in faces:
                 for p in (a,c,b):
-                    out.write(struct.pack('<fff',p.x,p.z,p.y)+bytes.fromhex(t))
+                    key=(p.x,p.z,p.y,t)
+                    indices.append(vertices.setdefault(key,len(vertices)))
+            out.write(struct.pack('<ii',len(vertices),len(indices)))
+            for x,y,z,t in vertices:
+                out.write(struct.pack('<fff',x,y,z)+bytes.fromhex(t))
+            out.write(struct.pack('<%dI'%len(indices),*indices))
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         space=area.spaces.active
         space.shading.type='SOLID'
         space.shading.color_type='MATERIAL'
         space.shading.show_cavity=False
+        space.shading.show_specular_highlight=False
+        space.overlay.show_overlays=False
         space.region_3d.view_location=V((0,0,4))
         space.region_3d.view_rotation=V((0,1,-.22)).to_track_quat('-Z','Y')
         space.region_3d.view_distance=19
