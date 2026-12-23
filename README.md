@@ -25,6 +25,10 @@ Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. U
 
 ## Kontroller
 
+Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekrana dön. Ofis bilgisayarında ilk ilan seçili açılır. Araç incelemesinden geri döndüğünde seçimin korunur.
+
+![Bireysel araç ilanları](docs/gorseller/ilanlar.png)
+
 | Tuş | İşlev |
 |---|---|
 | WASD, fare, Shift | Yürü, bak, koş |
@@ -49,7 +53,7 @@ Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\K
 
 ## Geliştirme
 
-- [Önce ve sonra](docs/karsilastirma.html) sayfasını yerel tarayıcıda aç. Cadde, ofis, spor otomobil ve bahçe için aynı açılardan alınan görüntüleri kaydırarak karşılaştır. Sayfa yanındaki `gorseller` klasörünü kullanır.
+- [Önce ve sonra](docs/karsilastirma.html) sayfasını yerel tarayıcıda aç. Ana menü, ilanlar, cepheler ve otomobillerdeki değişiklikleri kaydırarak karşılaştır. Sayfa yanındaki `gorseller` klasörünü kullanır.
 - [Galeri ve araçlar](docs/modeller/Kiyi-Galeri.blend) Unity’deki tanıtım sahnesinden Blender’a aktarıldı. Katı görünümde renk kaynağı olarak Vertex kullan. Bu dosya düzenlenebilir bir kopyadır. Oyundaki geometri `World`, `Vehicles` ve `Town` altındaki C# kodundan üretilir. Blender’daki değişiklikler kendiliğinden oyuna aktarılmaz.
 - [Fidanlık](docs/modeller/Kiyi-Fidanlik.blend) yedi bitki modelini içerir. Zeytin, servi ve erguvanın yakın, orta ve uzak modelleri vardır. [Zeytin yapraklarını](docs/gorseller/zeytin.png), [servi sürgünlerini](docs/gorseller/servi.png) ve [erguvan çiçeklerini](docs/gorseller/erguvan.png) yakından inceleyebilirsin. Oyundaki modelleri üretmek için Blender Python ortamında `OUTPUT_PATH` değerini `Assets/Kiyi/Resources/Grove.bytes` dosyasının tam yoluna ayarla ve `Tools/Models/grove.py` çalıştır.
 

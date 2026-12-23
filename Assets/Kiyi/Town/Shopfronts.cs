@@ -29,6 +29,12 @@ namespace Kiyi
                 int stripe = label.Contains("ECZANE") ? 0xC53836 : Pick(Canopies);
                 int panel = Mix(stripe, Ink, Chance(45) ? 35 : 66);
                 int post = Chance(50) ? Mix(panel, Cloud, 19) : Iron;
+                bool cafe = label.Contains("KAFE") || label.Contains("KAHVE") || label.Contains("ÇAY");
+                bool bakery = label.Contains("FIRIN") || label.Contains("BÖREK") || label.Contains("PİDE");
+                bool maritime = label.Contains("BALIK") || label.Contains("YELKEN") || label.Contains("KAYIK");
+                if (cafe) { stripe = 0x23736A; panel = 0x154741; post = Timber; }
+                else if (bakery) { stripe = 0xCE572C; panel = 0x79402C; post = Copper; }
+                else if (maritime) { stripe = 0x287CAD; panel = 0x153E65; post = 0x46748B; }
                 float span = width - .64f;
                 b.Box(0, 3.43f, z - .16f, span, .98f, .37f, panel, Mix(panel, Ink, 32));
                 b.Box(0, 3.93f, z - .18f, span + .09f, .087f, .46f, Cream);
@@ -37,12 +43,49 @@ namespace Kiyi
                 for (int k = -1; k <= 1; k += 2)
                 {
                     float end = k * (span * .5f - .17f);
+                    // Gold sign painters' motifs flank the name, clear of the projecting lamps.
+                    float badge = end - k * 1.51f;
+                    if (bakery)
+                    {
+                        d.Wall(badge, 3.38f, z - .373f, .032f, .48f, Gold);
+                        for (int j = 0; j < 3; j++)
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            var root = V(badge, 3.23f + .127f * j, z - .382f);
+                            var tip = root + V(.155f * side, .181f, 0);
+                            var leaf = V(.049f, -.037f * side, 0);
+                            var center = (root + tip) * .5f;
+                            d.Quad(root, center - leaf, tip, center + leaf, Sun, Gold);
+                        }
+                    }
+                    else if (maritime)
+                    {
+                        var mast = V(badge, 3.31f, z - .38f);
+                        d.Tri(mast, mast + V(-.204f, 0, 0), mast + Up * .371f, Cream);
+                        d.Tri(mast + V(.042f, 0, 0), mast + V(.042f, .28f, 0), mast + V(.223f, 0, 0), Sun);
+                        d.Wall(badge, 3.24f, z - .38f, .54f, .067f, Cream);
+                    }
+                    else if (cafe)
+                    {
+                        d.Wall(badge, 3.35f, z - .38f, .348f, .216f, Cream, Gold);
+                        d.Wall(badge + .196f, 3.378f, z - .376f, .109f, .102f, Cream);
+                        d.Wall(badge, 3.187f, z - .38f, .49f, .041f, Cream);
+                        for (int j = -1; j <= 1; j++)
+                            d.Wall(badge + j * .091f, 3.585f, z - .38f, .036f, j == 0 ? .164f : .109f, Gold);
+                    }
+                    else
+                    {
+                        var center = V(badge, 3.42f, z - .381f);
+                        d.Quad(center - Up * .184f, center - Vector3.right * .125f,
+                            center + Up * .184f, center + Vector3.right * .125f, Cream, Gold);
+                        d.Wall(badge - k * .63f, 3.42f, z - .38f, .81f, .028f, Gold);
+                    }
                     d.Wall(end, 3.424f, z - .36f, .032f, .82f, Gold);
                     d.Box(end - k * .72f, 3.84f, z - .528f, .058f, .064f, .423f, Iron);
                     d.Post(end - k * .72f, 3.68f, z - .724f, .16f, .146f, .056f, Iron, 8);
                     e.Wall(end - k * .72f, 3.655f, z - .725f, .189f, .042f, Sun);
                 }
-                Lettering(e, label, 0, 3.42f, z - .365f, .55f, span - 1.05f, Cloud);
+                Lettering(e, label, 0, 3.42f, z - .365f, .55f, span - 5.72f, cafe || bakery ? Cream : Cloud);
 
                 const int bays = 5;
                 int door = Chance(50) ? 2 : Chance(50) ? 1 : 3;
@@ -107,7 +150,8 @@ namespace Kiyi
                 RetailDisplay(label, span, z, door, stripe);
 
                 // The angle and valance are visible from across the street and from underneath.
-                int stripes = Chance(65) ? 25 : 1;
+                bool patterned = Chance(65);
+                int stripes = cafe ? 1 : bakery ? 17 : maritime ? 13 : patterned ? 25 : 1;
                 float piece = span / stripes;
                 for (int i = 0; i < stripes; i++)
                 {

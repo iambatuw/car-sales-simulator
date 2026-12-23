@@ -67,7 +67,7 @@ namespace Kiyi
             }
 
             Region(0, Sill, 1, Coat);
-            Region(Sill, Header, vertical, model == 11 ? Smoke : Tint);
+            Region(Sill, Header, vertical, model == 11 || exotic ? Privacy : Tint);
             Region(Header, 1, 1, Coat);
             // Quarter window posts are anchored in body space, not parallel
             // to the raked windscreen. Coups retain a slender fixed pane.
@@ -169,12 +169,23 @@ namespace Kiyi
                     if (wagon) mesh.Line(Seal, normal, .019f, 7, t => Screen(-1, t * .677f, .094f + t * .046f, .012f));
                 }
             }
-            if (luxury || model == 9 || (model == 1 && tune > 1))
+            if (luxury || model == 9 || model == 2 || (model == 1 && tune > 1))
             {
-                mesh.Grid(Smoke, up, n, far ? 3 : 9, (u, v) =>
-                    Roof((u * 2 - 1) * .778f, Mix(.103f, .929f, v), .006f));
+                // The GT gets one continuous smoked panel that narrows toward the tail.
+                Vector3 Sunroof(float u, float v, float lift) =>
+                    Roof((u * 2 - 1) * (model == 2 ? .703f + .157f * v : .778f),
+                        Mix(.103f, .929f, v), lift);
+                mesh.Grid(Smoke, up, n, far ? 3 : 9, (u, v) => Sunroof(u, v, .006f));
                 if (!far)
-                    mesh.Line(Seal, up, .019f, n, t => Roof((t * 2 - 1) * .778f, .528f, .009f));
+                {
+                    if (model != 2)
+                        mesh.Line(Seal, up, .019f, n, t => Sunroof(t, .515f, .009f));
+                    foreach (float edge in new[] { 0f, 1f })
+                    {
+                        mesh.Line(Piano, up, .026f, 9, t => Sunroof(edge, t, .009f));
+                        mesh.Line(Piano, up, .026f, n, t => Sunroof(t, edge, .009f));
+                    }
+                }
             }
             if (far) return;
             if (!classic && !truck)
@@ -232,6 +243,21 @@ namespace Kiyi
             {
                 mesh.Bar(Carbon, new Vector3(W, B - .03f, rear), new Vector3(W, B - .03f, front), right, .165f, .066f);
                 mesh.Bar(Nickel, new Vector3(W + .082f, B - .021f, rear), new Vector3(W + .082f, B - .021f, front), right, .019f, .046f);
+                // Reinforced door rub strip with a narrow nickel edge.
+                mesh.Grid(Piano, right, 14, 1, (u, v) =>
+                    Side(Mix(rear, front, u), .238f + .078f * v, .018f));
+                mesh.Line(Nickel, right, .014f, 14, t => Side(Mix(rear, front, t), .31f, .022f));
+                if (!twoDoor)
+                    mesh.Dash(Seal, right, .016f, Side(DoorPost + .024f, .238f, .026f),
+                        Side(DoorPost + .024f, .316f, .026f));
+            }
+            else if (model == 2 || exotic)
+            {
+                // Taper the sill blade upward behind the door.
+                mesh.Grid(Piano, right, 14, 2, (u, v) =>
+                    Side(Mix(rear, front, u), .057f + v * (.069f + .135f * Hump(3 * u)), .039f));
+                mesh.Line(tune == 3 ? Bronze : Nickel, right, .014f, 14,
+                    t => Side(Mix(rear, front, t), .126f + .135f * Hump(3 * t), .043f));
             }
             else if (classic)
                 mesh.Line(Silver, right, .021f, 24, t => Side(Mix(tailZ, noseZ, t), .793f, .013f));

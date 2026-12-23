@@ -7,11 +7,11 @@ namespace Kiyi
         sealed partial class Builder
         {
             // Neighbourhoods read from the road by their roof lines and architectural colours.
-            static readonly int[] Plaster = { Cream, 0xF2C087, 0xF5DBC9, 0xFACBC1, 0xF5AD86, 0xBCD5C5, 0xE9C589, 0xA2C6CC, 0xEEDBB0 };
+            static readonly int[] Plaster = { Cream, 0xEDB56F, 0xF6DFCD, 0xF1B8A8, 0xE99269, 0xAFCEB4, 0xE5B96C, 0x89BFC5, 0xEEDBB0 };
             static readonly int[] SeaPlaster = { Cloud, 0xF4ECDD, Cream, 0xD8ECE2, 0xFFE9CE };
             static readonly int[] Shutters = { 0x28777A, 0x9D5845, 0x3C6D92, 0x459481, 0x956344, 0x43795D };
             static readonly int[] Roofs = { 0xD8744A, 0xAC4C38, 0xC56141, 0xDE8357 };
-            static readonly int[] Glass = { 0x53859D, 0x609AB0, 0x43869B, 0x6699AA, 0x61A0A8 };
+            static readonly int[] Glass = { 0x427292, 0x76B0C3, 0x327287, 0x71949E, 0x61A0A8 };
             int shopIndex;
 
             void Neighbourhood()
@@ -59,12 +59,13 @@ namespace Kiyi
                 const float storey = 3.06f;
                 float h = ground + floors * storey;
                 int trim = tower ? Mix(Blue, Cloud, 68) : Cloud;
-                int stone = Mix(plaster, Asphalt, 33);
+                int stone = tower ? Mix(Blue, Iron, 35) : Mix(Mix(plaster, Limestone, 51), Timber, 19);
                 Solid(0, h / 2, 0, w + .08f, h, depth + .08f);
                 b.Box(0, ground / 2, 0, w, ground, depth, shop ? Mix(stone, Iron, 28) : stone, Mix(stone, Ink, 34));
-                b.Box(0, (h + ground) * .5f, 0, w, h - ground, depth, plaster, Mix(plaster, stone, 58));
+                b.Box(0, (h + ground) * .5f, 0, w, h - ground, depth, plaster, Mix(plaster, stone, 47));
                 b.Box(0, .23f, 0, w + .12f, .40f, depth + .12f, Mix(stone, Ink, 45));
                 b.Box(0, ground - .1f, 0, w + .56f, .23f, depth + .56f, trim, Mix(trim, stone, 48));
+                b.Box(0, ground - .26f, 0, w + .38f, .1f, depth + .38f, Mix(accent, Iron, 22));
                 if (tower || (!tiled && Chance(45)))
                 {
                     for (int k = 1; k < floors; k++)
@@ -79,6 +80,8 @@ namespace Kiyi
                     Hip(w + 1.06f, h, depth + 1.06f, Range(1.15f, 2.35f), roofColor);
                     b.Box(w * .29f, h + 1.2f, depth * .21f, .82f, 2.6f, .86f, plaster);
                     b.Box(w * .29f, h + 2.54f, depth * .21f, 1, .18f, 1, Brick);
+                    b.Box(w * .29f, h + 2.76f, depth * .21f, .73f, .27f, .73f, Iron);
+                    b.Box(w * .29f, h + 2.94f, depth * .21f, 1.09f, .13f, 1.09f, roofColor, Brick);
                 }
                 else
                 {
@@ -87,6 +90,8 @@ namespace Kiyi
                     b.Box(-w * .16f, h + 1.3f, 1.8f, w * .49f, 2.43f, 5.3f, tower ? Blue : plaster);
                     b.Box(-w * .16f, h + 2.54f, 1.8f, w * .49f + .54f, .24f, 5.8f, trim);
                     if (Chance(63)) SolarHeater(w * .29f, h + .38f, -.5f);
+                    if (!tower && (plaster & 3) != 0)
+                        Pergola(-w * .16f, h + .36f, -depth * .5f + .84f, w * .49f, accent);
                     if (tower)
                     {
                         b.Post(-2, h + 2.6f, 2.5f, 4.6f, .14f, .047f, Iron, 5);
@@ -114,7 +119,11 @@ namespace Kiyi
                         {
                             float local = (i - (bays - 1) * .5f) * pitch;
                             if (doorway && i == bays / 2) Door(local, face, accent);
-                            else Window(local, 1.68f, face, 1.65f, 1.78f, accent, street, false, false);
+                            else
+                            {
+                                Window(local, 1.68f, face, 1.65f, 1.78f, accent, street, false, false);
+                                if (street && tiled) Fanlight(local, 2.65f, face, accent);
+                            }
                         }
                     }
 
@@ -125,9 +134,19 @@ namespace Kiyi
                         d.Wall(0, h - .43f, face - .009f, span, .42f, Mix(upper, Iron, 36), upper);
                         if (!shopfront)
                         {
-                            d.Wall(0, ground - .41f, face - .009f, span, .4f, Mix(stone, Iron, 36), stone);
+                            d.Wall(0, ground - .48f, face - .009f, span, .39f, Mix(stone, Iron, 43), stone);
                             for (int row = 1; row < 8; row++)
-                                d.Wall(0, row * .42f, face - .014f, span, .022f, Mix(stone, Iron, 43));
+                            {
+                                int grout = Mix(stone, Iron, 31);
+                                d.Wall(0, row * .42f, face - .014f, span, .019f, grout);
+                                for (int joint = 1; joint < bays * 3; joint++)
+                                {
+                                    float at = span * ((joint + (row % 2) * .5f) / (bays * 3) - .5f);
+                                    if (row > 1 && row < 6 && Mathf.Abs(Mathf.Repeat(at + pitch * bays * .5f, pitch) - pitch * .5f) < .85f)
+                                        continue;
+                                    d.Wall(at, row * .42f + .21f, face - .014f, .014f, .401f, grout);
+                                }
+                            }
                         }
                         float drain = span * .5f - .19f;
                         int pipe = Mix(accent, Iron, 37);
@@ -157,10 +176,80 @@ namespace Kiyi
                             float wh = balcony ? 2.44f : tower ? 2.35f : 1.76f;
                             Window(local, floorY + (balcony ? 1.31f : 1.57f), face, ww, wh, accent,
                                 street, street && !balcony && tiled, balcony);
-                            if (balcony) Balcony(local, floorY, face, pitch * .93f, accent, tiled);
+                            if (balcony)
+                            {
+                                Balcony(local, floorY, face, pitch * .93f, accent, tiled);
+                                if (tiled && (level + i + floors + side) % 3 == 1)
+                                    Sunshade(local, floorY + 2.69f, face, pitch * .87f, accent);
+                            }
                             else if (street && level == 0 && i == 0 && !tower && Chance(48))
                                 CoolingUnit(local, floorY + .48f, face);
                         }
+                    }
+                }
+            }
+
+            // The penthouse forms the rear support of the roof terrace.
+            void Pergola(float x, float y, float z, float width, int accent)
+            {
+                int wood = Mix(Timber, Iron, 37);
+                float run = -.72f - z;
+                for (int i = -1; i <= 1; i++)
+                {
+                    float px = x + (width * .5f - .16f) * i;
+                    b.Box(px, y + 1.07f, z, .16f, 2.14f, .16f, wood);
+                    d.Box(px, y + .39f, z, .32f, .78f, .32f, Limestone);
+                    d.Box(px, y + .79f, z, .38f, .08f, .38f, Cloud);
+                }
+                b.Box(x, y + 2.11f, z, width + .44f, .2f, .19f, Timber, wood);
+                int count = Mathf.CeilToInt(width / .76f);
+                for (int i = 0; i <= count; i++)
+                    b.Box(x + width * (i / (float)count - .5f), y + 2.27f, z + run * .5f - .21f,
+                        .14f, .17f, run + .42f, Copper, wood);
+                b.Box(x, y + .35f, z, width, .7f, .15f, Cream, Limestone);
+                b.Box(x, y + .73f, z, width, .065f, .19f, accent);
+            }
+
+            void Fanlight(float x, float y, float z, int accent)
+            {
+                // Half-ellipse of glass and cut limestone blocks above the lintel.
+                var origin = V(x, y, z - .12f);
+                var inner = V(.825f, 0, 0);
+                var outer = V(1.01f, 0, 0);
+                for (int i = 1; i <= 9; i++)
+                {
+                    float angle = Mathf.PI * i / 9;
+                    var next = V(.825f * Mathf.Cos(angle), .38f * Mathf.Sin(angle), 0);
+                    var rim = V(1.01f * Mathf.Cos(angle), .52f * Mathf.Sin(angle), 0);
+                    d.Tri(origin, origin + next, origin + inner, Mix(Blue, accent, 29));
+                    d.Quad(origin + inner, origin + next, origin + rim, origin + outer,
+                        i == 5 ? Cream : (i % 2 == 0 ? Limestone : Cloud));
+                    if (i % 2 == 0)
+                        d.Tri(origin + V(0, 0, -.015f), origin + next + V(-.024f, 0, -.015f),
+                            origin + next + V(.024f, 0, -.015f), Cream);
+                    inner = next;
+                    outer = rim;
+                }
+                d.Box(x, y, z - .09f, 2.13f, .11f, .25f, Cloud, Limestone);
+            }
+
+            void Sunshade(float x, float y, float z, float width, int accent)
+            {
+                float step = width / 9;
+                for (int i = 0; i < 9; i++)
+                {
+                    float left = x - width * .5f + step * i;
+                    int cloth = i % 2 == 0 ? accent : Cream;
+                    var a = V(left, y - .48f, z - 1.32f);
+                    var c = V(left, y, z - .049f);
+                    var span = Vector3.right * step;
+                    b.Quad(a, c, c + span, a + span, cloth, Mix(cloth, Cloud, 22));
+                    d.Quad(a + span, c + span, c, a, Mix(cloth, Ink, 41), cloth);
+                    b.Wall(left + step * .5f, a.y - .079f, a.z, step, .16f, cloth, Mix(cloth, Iron, 26));
+                    if (i == 0 || i == 8)
+                    {
+                        var edge = i == 0 ? a : a + span;
+                        d.Rod(edge, V(edge.x, y - .94f, z - .11f), .031f, .031f, Iron, 4);
                     }
                 }
             }
@@ -221,13 +310,22 @@ namespace Kiyi
                 int tone = Pick(Glass);
                 bool lit = Chance(32);
                 b.Wall(x, y, z - .022f, w + .20f, h + .21f, Ink, Mix(Blue, Cloud, 41));
-                (lit ? e : b).Wall(x, y, front, w, h, Mix(tone, Sky, 26), Mix(Ink, Blue, 36));
+                (lit ? e : b).Wall(x, y, front, w, h, Mix(tone, Sky, 41), Mix(Ink, Blue, 24));
                 if (!street) return;
                 int variant = Mathf.Abs(Mathf.RoundToInt(x * 67 + y * 31 + z * 23) + (tone & 255)) % 9;
-                int frame = shutters ? Cream : Mix(accent, Cloud, 59);
+                int frame = shutters ? Cream : w > 2.7f ? Iron : Mix(accent, Cloud, 68);
                 float bottom = y - h / 2, top = y + h / 2;
                 float pane = front - .013f;
-                int fabric = Mix(lit ? Cream : Cloud, tone, lit ? 28 : 49);
+                int fabric = Mix(lit ? Cream : Cloud, tone, lit ? 18 : 44);
+                // A dark roof line and a sliver of reflected sky behind the curtains.
+                float horizon = bottom + h * (.30f + .032f * (variant % 4));
+                float reflection = front - .007f;
+                d.Wall(x, (bottom + horizon) * .5f, reflection, w, horizon - bottom,
+                    Mix(Blue, tone, 36), Mix(Ink, tone, 29));
+                float sideWidth = w * (.19f + .1f * (variant % 3));
+                float dx = (w - sideWidth) * (variant % 2 == 0 ? .5f : -.5f);
+                d.Wall(x + dx, horizon + h * .06f, reflection, sideWidth, h * .12f,
+                    Mix(Blue, tone, 36));
                 if (variant < 3)
                 {
                     float drop = h * (.19f + variant * .18f);
@@ -255,17 +353,27 @@ namespace Kiyi
                         V(l + w * .15f, y, pane), Mix(tone, Cloud, 31), Mix(tone, Blue, 32));
                 }
                 d.Wall(x, y, front - .033f, .073f, h + .03f, frame);
-                d.Wall(x, y + h * .26f, front - .033f, w, .062f, frame);
-                d.Wall(x, top + .045f, front - .052f, w + .18f, .09f, frame, Mix(frame, Ink, 41));
+                d.Wall(x, y + h * .26f, front - .038f, w, .062f, frame);
+                const float projection = .104f;
+                d.Wall(x, top + .045f, front - projection, w + .18f, .09f, frame, Mix(frame, Ink, 41));
+                var lintel = V(x - w * .5f, top, front - projection);
+                var span = Vector3.right * w;
+                var recess = Vector3.forward * projection;
+                d.Quad(lintel, lintel + span, lintel + span + recess, lintel + recess, Ink, Mix(frame, Iron, 44));
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     float edge = x + sign * (w / 2 + .043f);
-                    d.Wall(edge, y, front - .052f, .084f, h, frame, Mix(frame, Iron, 28));
+                    d.Wall(edge, y, front - projection, .084f, h, frame, Mix(frame, Iron, 28));
                     float outside = edge + sign * .042f;
-                    var a = V(outside, bottom, front - .052f);
+                    var a = V(outside, bottom, front - projection);
                     var c = V(outside, bottom, z);
                     if (sign > 0) d.Quad(a, a + Up * h, c + Up * h, c, frame);
                     else d.Quad(c, c + Up * h, a + Up * h, a, frame);
+                    var jamb = V(x + sign * w * .5f, bottom, front - projection);
+                    var back = jamb + recess;
+                    int shade = Mix(frame, Ink, 48);
+                    if (sign < 0) d.Quad(jamb, jamb + Up * h, back + Up * h, back, shade);
+                    else d.Quad(back, back + Up * h, jamb + Up * h, jamb, shade);
                 }
                 if (!balcony)
                     d.Box(x, y - h / 2 - .071f, front, w + .4f, .115f, .39f, Cloud, Limestone);
@@ -275,11 +383,11 @@ namespace Kiyi
                     {
                         float side = x + (w * .5f + .326f) * sign;
                         b.Wall(side, y, z - .06f, .425f, h + .12f, accent, Mix(accent, Iron, 24));
-                        for (int i = -5; i <= 5; i++)
-                            d.Wall(side, y + h * i * .092f, z - .087f, .335f, .123f,
+                        for (int i = -4; i <= 4; i++)
+                            d.Wall(side, y + h * i * .11f, z - .087f, .335f, .151f,
                                 Mix(accent, Ink, 47), Mix(accent, Cloud, 26));
                     }
-                    if (Chance(24)) Flowers(x, y - h * .5f - .035f, front - .28f, 1.03f);
+                    if (Chance(24)) Flowers(x, y - h * .5f - .035f, front - .28f, 1.32f);
                 }
             }
 
@@ -322,34 +430,53 @@ namespace Kiyi
                 for (int s = -1; s <= 1; s += 2)
                 {
                     float edge = x + s * (width / 2 - .059f);
+                    if (tiled && y > 5f)
+                    {
+                        float bracket = edge - s * .26f;
+                        d.Box(bracket, y - .16f, z - .43f, .21f, .15f, .88f, Cloud, Limestone);
+                        d.Rod(V(bracket, y - .56f, z), V(bracket, y - .2f, z - .77f), .082f, .082f, rail, 4);
+                    }
                     d.Box(edge, y + 1, z - .57f, .08f, .079f, 1.15f, rail);
                     d.Box(edge, y + (tiled ? .22f : .45f), z - .57f, .08f, tiled ? .32f : .77f, 1.15f, front);
                     if (tiled)
                         for (int j = 0; j < 5; j++)
                             d.Box(edge, y + .66f, f + j * .23f, .047f, .61f, .047f, rail);
                 }
-                if (Chance(26)) Flowers(x, y + .85f, f - .155f, 1.23f);
+                if (Chance(26)) Flowers(x, y + .85f, f - .155f, 1.64f);
             }
 
             void Flowers(float x, float y, float z, float w)
             {
                 d.Box(x, y, z, w, .226f, .26f, Tile, Brick);
                 d.Box(x, y + .103f, z, w + .042f, .057f, .296f, Mix(Tile, Cream, 36), Brick);
-                int flowers = Chance(50) ? Rose : Coral;
+                int flowers = Chance(50) ? 0xDB2463 : 0xF85536;
                 for (int i = -1; i <= 1; i++)
                 {
                     float px = x + i * w * .3f;
                     float height = Range(.18f, .27f);
-                    d.Post(px, y + .08f, z, height, w * .19f, w * .12f, Myrtle, 6);
+                    d.Post(px, y + .08f, z, height, w * .19f, w * .12f, Myrtle, 5);
+                    // Trailing foliage spills over the outside of the terracotta box.
+                    int leaves = i == 0 ? Pine : Leaf;
+                    float trail = height * (i == -1 ? 2.3f : i == 1 ? 1.7f : 1.1f);
+                    var tip = V(px + .08f * i, y - trail, z - .202f);
+                    d.Tri(tip, V(px - .22f, y + .16f, z - .173f), V(px + .20f, y + .17f, z - .173f), leaves);
+                    for (int j = 0; j < 4; j++)
+                    {
+                        var stem = Vector3.Lerp(tip, V(px, y + .17f, z - .205f), (j + 1) * .2f);
+                        var petal = stem + V(j % 2 == 0 ? -.105f : .105f, .033f, -.035f);
+                        d.Quad(petal - Up * .105f, petal - Vector3.right * .094f, petal + Up * .06f,
+                            petal + Vector3.right * .094f, j == 1 || j == 3 ? flowers : Lime, leaves);
+                    }
                     float bloom = y + Range(.19f, .28f);
                     for (int j = -1; j <= 1; j++)
                     {
-                        float stem = px + j * .092f;
+                        float stem = px + j * .132f;
                         float bud = bloom + (j == 0 ? .091f : j * .035f);
                         d.Tri(V(stem, y + .09f, z - .16f), V(stem - .089f, bud, z - .177f),
                             V(stem + .085f, bud - .025f, z - .177f), j == 0 ? Leaf : Lime);
-                        d.Quad(V(stem, bud - .066f, z - .204f), V(stem - .075f, bud, z - .204f),
-                            V(stem, bud + .072f, z - .204f), V(stem + .075f, bud, z - .204f), Mix(flowers, Cream, 35), flowers);
+                        float plane = z - .214f - .021f * j;
+                        d.Quad(V(stem, bud - .108f, plane), V(stem - .115f, bud, plane),
+                            V(stem, bud + .107f, plane), V(stem + .118f, bud, plane), Mix(flowers, Cream, 35), flowers);
                     }
                 }
             }

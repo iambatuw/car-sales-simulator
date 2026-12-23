@@ -108,7 +108,7 @@ Shader "Kiyi/Automotive"
             half3 Cabin(half2 uv, half3 view)
             {
                 half3 direction = TransformWorldToObjectDir(view);
-                half2 p = uv + direction.xy * half2(.35h,.76h);
+                half2 p = uv - direction.xy * half2(.35h,.76h);
                 p.x = abs(p.x - .5h);
                 half2 head = max(abs(p - half2(.27h,.63h)) - half2(.061h,.082h), 0);
                 half rest = 1 - smoothstep(.028h,.05h,length(head * half2(1.5h,1)));
@@ -119,6 +119,21 @@ Shader "Kiyi/Automotive"
                 half dash = 1 - smoothstep(.13h,.17h,uv.y + .17h * direction.y);
                 half light = smoothstep(.029h,.19h,min(uv.x,1 - uv.x)) * (1 - smoothstep(.72h,1,uv.y));
                 return lerp(half3(.009h,.018h,.028h), half3(.064h,.122h,.15h), light * (1 - max(cabin,dash)));
+            }
+
+            // The side panes run from tail to nose on both sides. Project the
+            // front seat into that space, leaving a light gap under the roof.
+            half SideCabin(half2 uv, half3 view)
+            {
+                half3 dir = TransformWorldToObjectDir(view);
+                half2 p = uv - dir.zy * half2(.19h, .56h);
+                half2 head = max(abs(p - half2(.58h,.655h)) - half2(.032h,.095h), 0);
+                half pad = 1 - smoothstep(.019h,.05h,length(head * half2(1.9h,1)));
+                half backrest = 1 - smoothstep(.042h,.069h,abs(p.x + p.y * .113h - .627h));
+                backrest *= 1 - smoothstep(.417h,.49h,p.y);
+                half frame = smoothstep(0,.147h,min(uv.y,1 - uv.y));
+                frame *= smoothstep(0,.086h,min(uv.x,1 - uv.x));
+                return frame * (1 - max(pad,backrest)) * smoothstep(-.16h,.34h,p.y);
             }
 
             half Glyph(float code, float2 uv)
@@ -224,22 +239,31 @@ Shader "Kiyi/Automotive"
                     half3 radial = TransformObjectToWorldDir(float3(0, i.local.yz));
                     half3 axle = TransformObjectToWorldDir(float3(1,0,0));
                     half arm = dot(cross(half3(0,1,0), axle), radial);
-                    half caliper = smoothstep(.811h,.842h,arm) * (1 - smoothstep(.649h,.689h,brake.x));
-                    baseColour = lerp(baseColour, half3(.711h,.034h,.013h), caliper);
+                    half caliper = smoothstep(.77h,.805h,arm) * (1 - smoothstep(.72h,.77h,brake.x));
+                    half bevel = smoothstep(.8h,.9h,arm) * (1 - smoothstep(.55h,.72h,brake.x));
+                    baseColour = lerp(baseColour, half3(.95h,.056h,.012h) * (.45h + bevel), caliper);
                 }
 
                 half3 sky = Coast(ray, gloss);
                 half3 result = baseColour * light;
                 if (finish == 1)
                 {
-                    result *= (.88h + .17h * smoothstep(-.14h,.51h,ray.y)) * (1 - fresnel * .25h);
-                    result += sky * (.085h + .52h * fresnel) * gloss * gloss;
-                    result *= .75h + .25h * smoothstep(.071h, .891h, i.local.y);
+                    // Metallic basecoat darkens as it rolls below the horizon.
+                    // A long soft reflection follows the shoulders as the car turns.
+                    half skySide = smoothstep(-.23h,.37h,ray.y);
+                    half sweep = ray.y + .165h * ray.x - .11h * ray.z;
+                    half ribbon = smoothstep(.24h,.35h,sweep) - smoothstep(.39h,.57h,sweep);
+                    result *= (.75h + .31h * skySide) * (1 - fresnel * .32h);
+                    result += (sky * (.068h + .61h * fresnel)
+                        + ribbon * (.095h * sky + .14h * result)) * gloss * gloss;
+                    result *= .62h + .38h * smoothstep(.071h, .891h, i.local.y);
                 }
                 else if (finish == 10)
                 {
+                    half shade = smoothstep(.64h,.99h,i.properties.w);
                     result = Cabin(i.properties.zw,view) * (1 - .84h * _KiyiNight);
-                    result += sky * half3(.54h,.75h,.88h) * (.121h + .56h * fresnel);
+                    result += sky * half3(.54h,.75h,.88h) * (.105h + .61h * fresnel);
+                    result *= 1 - .51h * shade;
                 }
                 else if (finish == 11)
                 {
@@ -251,9 +275,12 @@ Shader "Kiyi/Automotive"
                     half edge = smoothstep(.373,.465,dist);
                     result += light * lerp(.012h, edge * .038h, fade);
                 }
-                else if (finish == 2)
+                else if (finish == 2 || finish == 12)
                 {
-                    result *= .57h;
+                    if (finish == 12)
+                        result *= .32h + 2.1h * SideCabin(i.properties.zw,view);
+                    else
+                        result *= .57h;
                     result += sky * half3(.395h,.684h,.837h) * (.164h + .49h * fresnel);
                     half reflection = ray.y + ray.x * .235h - ray.z * .419h;
                     half band = smoothstep(.367h, .387h, reflection) - smoothstep(.506h,.536h,reflection);
@@ -261,7 +288,7 @@ Shader "Kiyi/Automotive"
                 }
                 else if (finish == 3)
                 {
-                    result = result * .53h + baseColour * sky * (.745h + .297h * fresnel);
+                    result = result * .48h + baseColour * sky * (.97h + .32h * fresnel);
                 }
                 else if (finish == 4)
                     emission = baseColour * (.73h + 2.69h * max(_Condition.z, _KiyiNight));

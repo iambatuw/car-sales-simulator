@@ -103,6 +103,8 @@ namespace Kiyi
                     float b = (x - .067f - taper) * t;
                     Stripe(1, model == 5 ? Silver : Steel, a, b, low + .039f, high - .042f,
                            .025f, model == 5 ? .014f : .028f);
+                    if (truck)
+                        Stripe(1, Nickel, a + .009f, b + .009f, low + .046f, high - .049f, .028f, .009f);
                 }
             }
             else
@@ -130,9 +132,9 @@ namespace Kiyi
             if (!far)
             {
                 if (surround) Ring(Soot, 1.115f, 1, -.019f, .003f);
-                Ring(sign < 0 ? Garnet : classic ? Bright : Steel, 1, .824f, .004f, .012f);
+                Ring(sign < 0 ? Garnet : classic || surround ? Bright : Steel, 1, .824f, .004f, .012f);
                 Ring(light, .824f, .671f, .012f, .011f);
-                Ring(sign < 0 ? Ruby : Lens, .671f, .531f, .011f, .004f);
+                Ring(sign < 0 ? Ruby : surround ? Piano : Lens, .671f, .531f, .011f, .004f);
                 Ring(sign < 0 ? Garnet : classic ? Warm : Ice, .531f, 0, .004f, .014f);
             }
             else
@@ -301,11 +303,11 @@ namespace Kiyi
                         float y = .666f + .029f * i;
                         Panel(1, Nickel, x, x + .073f, y, y + .101f, .036f, .002f, .016f, .006f);
                         Panel(1, Lens, x + .007f, x + .066f, y + .014f, y + .089f, .041f, 0, .016f);
-                        Stripe(1, Ice, x + .011f, x + .061f, y + .061f, y + .076f, .047f, .016f);
+                        Stripe(1, Ice, x + .008f, x + .065f, y + .053f, y + .068f, .047f, .023f);
                     }
                     Stripe(1, Turn, .916f, .95f, .765f, .89f, .041f, .014f);
                 }
-                Stripe(1, Ice, .507f, .951f, .794f, .918f, .044f, .021f);
+                Stripe(1, Ice, .507f, .951f, .794f, .918f, .044f, .026f);
                 Stripe(1, Ice, .506f, .587f, .794f, .612f, .044f, .019f);
                 Stripe(1, Ice, .587f, .732f, .612f, .662f, .044f, .012f);
                 return;

@@ -104,15 +104,22 @@ namespace Kiyi
             {
                 var half = mesh.Mark();
                 float start = shape.cowl + .138f;
-                mesh.Grid(Carbon, up, 3, 6, (u, t) =>
-                    Top(Mix(.357f + t * .097f, .571f, u), start + t * .429f, .014f));
+                // Tapered extractor pockets with raised, forward-facing vanes.
+                Vector3 Vent(float u, float t, float lift) =>
+                    Top(Mix(.326f + t * .103f, .572f, u), start + t * .51f, lift);
+                mesh.Grid(Piano, up, 4, 6, (u, t) => Vent(u, t, .014f));
                 if (!far)
+                {
+                    mesh.Grid(Soot, up, 4, 6, (u, t) => Vent(.09f + .82f * u, .045f + .91f * t, .017f));
                     for (int i = 0; i < 5; i++)
                     {
-                        float k = .031f + i * .081f;
-                        mesh.Line(Steel, up, .022f, 3, t =>
-                            Top(Mix(.386f + k * .185f, .549f, t), start + k, .021f));
+                        float k = .083f + i * .175f;
+                        mesh.Grid(Carbon, up, 3, 1, (u, v) =>
+                            Vent(.096f + .808f * u, k + .098f * v, .02f + .022f * v));
+                        mesh.Line(Nickel, up, .012f, 3, u =>
+                            Vent(.096f + .808f * u, k + .098f, .044f));
                     }
+                }
                 mesh.Mirror(half);
             }
             if (exotic)
@@ -193,7 +200,7 @@ namespace Kiyi
             }
 
             Enamel wheelPaint = tune == 3 ? Bronze : tune == 2 ? Steel : rally ? Bright : truck ? Nickel : Silver;
-            Enamel lipPaint = tune == 3 || classic ? Bright : tune == 2 ? Nickel : Silver;
+            Enamel lipPaint = tune == 3 || classic || sport ? Bright : tune == 2 ? Nickel : Silver;
             Band(lipPaint, rim, .951f * w, rim * .933f, 1.012f * w);
             if (!far)
             {
@@ -220,11 +227,12 @@ namespace Kiyi
                 float angle = baseAngle + i * 2 * PI / spokes;
                 for (int k = 0; k < (split ? 2 : 1); k++)
                 {
-                    float cast = split ? (2 * k - 1) * .157f : 0;
+                    float cast = split ? (2 * k - 1) * Min(.188f, 2.1f / spokes) : 0;
                     float spokeWidth = (classic ? 1.39f : truck ? 1.114f : model == 4 ? .86f :
                                         model == 0 ? .933f : model == 5 ? 1.134f : .693f) / spokes;
-                    if (split) spokeWidth *= .506f;
+                    if (split) spokeWidth *= .595f;
                     float rootWidth = Min(2.73f / spokes, spokeWidth * 2.45f);
+                    if (split) rootWidth = Min(rootWidth, Abs(cast) * .665f);
                     var a = Radial(angle - rootWidth + cast * .665f, .214f, .899f);
                     var b = Radial(angle + rootWidth + cast * .665f, .214f, .899f);
                     var c = Radial(angle + twist + spokeWidth + cast, .938f, .984f);
@@ -234,7 +242,7 @@ namespace Kiyi
                     {
                         var u = (a + b) * .5f + right * .011f;
                         var v = (c + d) * .5f + right * .008f;
-                        wheel.Quad(wheelPaint, right, a, d, v, u);
+                        wheel.Quad(split && tune == 0 ? Bright : wheelPaint, right, a, d, v, u);
                         wheel.Quad(tune == 2 || truck && tune == 0 ? Carbon : model == 2 && tune == 0 ? Steel : wheelPaint,
                                    right, b, c, v, u);
                         if (model == 0 && tune == 0)

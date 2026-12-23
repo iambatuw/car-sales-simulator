@@ -12,12 +12,14 @@ namespace Kiyi
         {
             ui.Fill(layer,0,0,ui.W,ui.H,"041020",.72f).transform.SetAsFirstSibling();
             var p=ui.Group(content,(1440-width)/2,(810-height)/2,width,height,title);
-            ui.Fill(p,0,0,width,height,Night,1,17);
-            ui.Brand(p,32,26,36);
-            ui.Txt(p,category,90,12,width-186,25,15,Aqua,Bold);
-            ui.Txt(p,title,89,31,width-185,47,35,White,Tall);
-            ui.Mini(p,Symbol.Close,width-74,22,44,Back);
-            ui.Rule(p,32,89,width-64);
+            ui.Fill(p,7,10,width,height,"040D16",.4f);
+            ui.Fill(p,0,0,width,height,"102435");
+            ui.Fill(p,0,0,width,88,"0A1C2B");
+            ui.Fill(p,0,0,7,88,Palette.Sun);
+            ui.Txt(p,category,32,11,width-124,24,15,"FFB18A",Bold);
+            ui.Txt(p,title,31,29,width-123,51,39,White,Tall);
+            ui.Mini(p,Symbol.Close,width-76,22,44,Back,Ink);
+            ui.Rule(p,0,88,width);
             return p;
         }
 
@@ -31,32 +33,55 @@ namespace Kiyi
             helpReturn=ScreenMode;
             Show(next);
         }
+        // The tilted sign and the moving selection share the angle of the showroom fascia.
+        void MenuLine(RectTransform p,float y,string label,Action action,float width=372)
+        {
+            var face=ui.Fill(p,0,y,width,55,Night,0,0,10);
+            var button=ui.Click(face,action,label);
+            button.transition=UnityEngine.UI.Selectable.Transition.None;
+            var marker=ui.Group(face.transform,0,0,width,55,"Vites");
+            ui.Fill(marker,0,0,width,55,"FFCA56",1,0,10);
+            ui.Fill(marker,width+6,0,7,55,Palette.Sun,1,0,10);
+            ui.Fill(marker,width+18,0,3,55,Ivory,1,0,10);
+            ui.Icon(marker,Symbol.Arrow,width-48,14,27,Night);
+            var text=ui.Txt(face.transform,label,18,0,width-72,55,31,White,Tall);
+            var line=face.gameObject.AddComponent<MenuLineFocus>();
+            line.Bind(marker,text);
+        }
+
         void Title(RectTransform p)
         {
             float edge=(ui.W-1440)/2;
-            ui.Fill(layer,0,0,edge,ui.H,Night).transform.SetAsFirstSibling();
-            ui.Fade(layer,edge,0,885,ui.H,Night,1,Night,0).transform.SetAsFirstSibling();
-            ui.Fade(layer,0,ui.H-216,ui.W,216,Night,0,Night,.9f,true).transform.SetAsFirstSibling();
-            ui.Brand(p,82,70,29);
-            ui.Txt(p,"K I Y I K E N T    /    T Ü R K İ Y E",134,69,356,30,16,White,Bold);
-            ui.Txt(p,"KIYI",70,87,495,217,204,White,Sport);
-            ui.Txt(p,"OTO GALERİ",86,277,430,82,71,Aqua,Sport);
-            float y=410;
-            void Item(string label,Symbol symbol,Action action)
+            const string navy="071A2B";
+            ui.Fill(layer,0,0,edge,ui.H,navy).transform.SetAsFirstSibling();
+            ui.Fade(layer,edge,0,793,ui.H,navy,1,navy,0).transform.SetAsFirstSibling();
+            ui.Fade(layer,edge,0,508,ui.H,navy,.9f,navy,0).transform.SetAsFirstSibling();
+            ui.Fade(layer,0,ui.H-192,ui.W,192,navy,0,navy,.85f,true).transform.SetAsFirstSibling();
+            var sign=ui.Group(p,76,49,400,238,"Tabela");
+            sign.localRotation=Quaternion.Euler(0,0,3);
+            ui.Txt(sign,"KIYI",4,6,386,182,185,"DA5632",Sport);
+            ui.Txt(sign,"KIYI",0,0,386,182,185,"FFF2D5",Sport);
+            ui.Fill(sign,13,177,274,52,"D34426",1,0,10);
+            ui.Txt(sign,"OTO GALERİ",22,174,260,54,45,"FFF4DC",Sport,MiddleCenter);
+            for(int i=0;i<3;i++)ui.Fill(sign,294+i*16,177,11,52,i==0?Palette.Sun:i==1?Gold:Aqua,1,0,10);
+            var rail=ui.Group(p,83,335,405,325,"Ana menü");
+            float y=0;
+            void Item(string label,Action action)
             {
-                bool first=y==410;
-                ui.Btn(p,label,86,y,313,first?60:50,action,first?Aqua:Ink,first?Night:White,symbol,first?24:20);
-                y+=first?73:61;
+                MenuLine(rail,y,label,action,330);
+                y+=61;
             }
-            if(hasSave) Item("Devam et",Symbol.Play,()=>Begin(true));
-            Item("Yeni oyun",hasSave?Symbol.Plus:Symbol.Play,NewGame);
-            Item("Nasıl oynanır?",Symbol.Doc,()=>HelpOrSettings(Page.Help));
-            Item("Ayarlar",Symbol.Gear,()=>HelpOrSettings(Page.Settings));
-            Item("Çıkış",Symbol.Close,Quit);
+            if(hasSave) Item("Devam et",()=>Begin(true));
+            Item("Yeni oyun",NewGame);
+            Item("Nasıl oynanır?",()=>HelpOrSettings(Page.Help));
+            Item("Ayarlar",()=>HelpOrSettings(Page.Settings));
+            Item("Çıkış",Quit);
             if(hasSave)
-                ui.Txt(p,pending.day+". gün   /   "+pending.Weekday+" "+pending.Clock+"   /   "+Business.Money(pending.cash),87,730,485,38,18,White,Bold);
-            ui.Txt(p,"KIYI   /   02",1140,730,206,38,17,White,Bold,MiddleRight);
-            ui.Brand(p,1364,737,22);
+            {
+                ui.Rule(p,86,685,373);
+                ui.Txt(p,pending.day+". gün   ·   "+pending.Weekday+" "+pending.Clock,87,697,359,30,20,White,Bold);
+                ui.Txt(p,Business.Money(pending.cash),86,724,373,43,32,Gold,Tall);
+            }
         }
 
         void ConfirmNew(RectTransform content)
@@ -68,32 +93,34 @@ namespace Kiyi
         }
         void Pause(RectTransform content)
         {
-            var p=Modal(content,"Oyun duraklatıldı",Game.Weekday+"   /   "+Game.Clock,520,452);
-            ui.Btn(p,"Devam et",32,111,456,52,Back,Aqua,Night,Symbol.Play);
-            ui.Btn(p,"Nasıl oynanır?",32,175,456,52,()=>HelpOrSettings(Page.Help),Graphite,White,Symbol.Doc);
-            ui.Btn(p,"Ayarlar",32,239,456,52,()=>HelpOrSettings(Page.Settings),Graphite,White,Symbol.Gear);
-            if(race!=null)
-                ui.Btn(p,"Yarıştan çekil",32,331,456,56,()=>Show(Page.LeaveRace),Palette.Sun,Night,Symbol.Flag);
+            ui.Fade(layer,0,0,ui.W,ui.H,Night,1,Night,.28f).transform.SetAsFirstSibling();
+            var p=ui.Group(content,89,150,495,520,"Mola");
+            ui.Txt(p,Game.Weekday+"   "+Game.Clock,12,0,412,35,22,Gold,Bold);
+            ui.Txt(p,"Mola",5,30,442,105,90,White,Sport);
+            MenuLine(p,165,"Devam et",Back);
+            MenuLine(p,226,"Nasıl oynanır?",()=>HelpOrSettings(Page.Help));
+            MenuLine(p,287,"Ayarlar",()=>HelpOrSettings(Page.Settings));
+            if(race!=null) MenuLine(p,370,"Yarıştan çekil",()=>Show(Page.LeaveRace));
             else
             {
-                ui.Btn(p,"Oyunu kaydet",32,303,456,52,()=>{if(Save())Notify("Oyun kaydedildi.");},Graphite,White,Symbol.Check);
-                ui.Btn(p,"Kaydet ve ana menüye dön",32,367,456,52,ToTitle,Graphite,White,Symbol.Back);
+                MenuLine(p,348,"Oyunu kaydet",()=>{if(Save())Notify("Oyun kaydedildi.");});
+                MenuLine(p,409,"Kaydet ve ana menüye dön",ToTitle);
             }
         }
 
         void Settings(RectTransform content)
         {
-            var p=Modal(content,"Ayarlar","SES   /   KONTROL   /   GÖRÜNTÜ",750,480);
+            var p=Modal(content,"Ayarlar","KIYI OTO GALERİ",750,480);
             void Row(int i,string label,string value,int n,int max,Action<int> change)
             {
                 float y=115+82*i;
                 void UpdateValue(int v){change(v);ApplySettings();Draw();}
                 ui.Txt(p,label,32,y,250,52,22,White,Bold);
                 ui.Mini(p,Symbol.Minus,325,y,48,n>0?()=>UpdateValue(n-1):null);
-                ui.Txt(p,value,383,y,277,48,23,Aqua,Bold,MiddleCenter);
+                ui.Txt(p,value,383,y,277,48,23,White,Bold,MiddleCenter);
                 ui.Mini(p,Symbol.Plus,670,y,48,n<max?()=>UpdateValue(n+1):null);
-                ui.Fill(p,384,y+50,274,4,Graphite);
-                if(n>0) ui.Fill(p,384,y+50,274f*n/max,4,Aqua);
+                float tick=274f/max;
+                for(int j=0;j<max;j++)ui.Fill(p,384+j*tick,y+50,tick-3,6,j<n?Gold:Graphite,1,0,1);
             }
             Row(0,"Müzik","%"+Mathf.RoundToInt(music*100),Mathf.RoundToInt(music*20),20,v=>music=v*.05f);
             Row(1,"Ses efektleri","%"+Mathf.RoundToInt(fx*100),Mathf.RoundToInt(fx*20),20,v=>fx=v*.05f);
@@ -108,7 +135,7 @@ namespace Kiyi
             void Row(int i,string key,string label)
             {
                 int y=120+i*44;
-                ui.Key(p,key,32,y,112,33);
+                ui.Key(p,key,32,y,112,33,Graphite,Ivory);
                 ui.Txt(p,label,162,y,344,33,19,White,Bold);
             }
             Row(0,"W A S D","Yürü veya aracı sür");
@@ -127,8 +154,8 @@ namespace Kiyi
             void Tip(int i,string title,string body)
             {
                 int y=110+i*142;
-                ui.Fill(p,506,y,646,130,Ink,1,10);
-                ui.Txt(p,"0"+(i+1),526,y+10,56,47,33,Aqua,Tall);
+                if(i>0)ui.Rule(p,526,y-4,617);
+                ui.Txt(p,"0"+(i+1),526,y+10,56,47,33,Gold,Sport);
                 ui.Txt(p,title,586,y+10,546,47,27,White,Tall);
                 ui.Txt(p,body,586,y+53,536,66,19,Muted,Body,UpperLeft,true);
             }

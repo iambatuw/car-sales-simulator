@@ -39,8 +39,11 @@ namespace Kiyi
             var left=ui.Fill(p,32,98,576,576,Night,.89f,10).rectTransform;
             ui.Photo(left,Picture(c),0,0,576,324);
             ui.Fade(left,0,195,576,129,Night,0,Night,1,true);
-            ui.Fill(left,16,16,122,34,Night,.9f,5);
-            ui.Txt(left,c.Plate,16,16,122,34,18,White,Bold,MiddleCenter);
+            ui.Fill(left,15,15,141,39,Night,1,4);
+            ui.Fill(left,17,17,137,35,"FFFBEF",1,3);
+            ui.Fill(left,17,17,22,35,"184797");
+            ui.Txt(left,"TR",17,30,22,21,12,White,Bold,MiddleCenter);
+            ui.Txt(left,c.Plate,41,16,111,36,22,Night,Tall,MiddleCenter);
             ui.Heading(left,c.Name,20,235,368,39);
             ui.Txt(left,c.year+"   •   "+c.Spec.type+"   •   "+Catalog.Paints[c.color],22,282,345,33,18,White);
             ui.Txt(left,c.km.ToString("N0",Business.Tr)+" km",370,278,184,39,21,White,Bold,MiddleRight);
@@ -61,7 +64,7 @@ namespace Kiyi
             ui.Txt(left,c.certified?"Onaylı ekspertiz belgesi var":buying?"Hasar kaydı   •   "+Money(c.claim):
                 "Ekspertiz belgesi yok",22,473,532,28,17,c.certified?Aqua:Muted);
             bool cert=!buying&&!c.certified&&(!selling||!b.wantsReport);
-            ui.Btn(left,"Raporu incele",22,510,cert?220:532,48,()=>
+            preferredFocus=ui.Btn(left,"Raporu incele",22,510,cert?220:532,48,()=>
             {
                 reportFrom=ScreenMode;
                 Show(Page.Report);
@@ -86,10 +89,9 @@ namespace Kiyi
         {
             bool sell=b!=null;
             bool needs=sell&&b.wantsReport&&!c.certified;
-            ui.Fill(p,22,20,49,49,Glass,1,25);
-            ui.Icon(p,Symbol.Person,33,31,27,Aqua);
-            ui.Txt(p,sell?b.Name:c.Owner,86,16,260,33,23,White,Bold);
-            ui.Txt(p,sell?"Alıcı":"Satıcı",87,46,200,26,17,Muted);
+            ui.Fill(p,23,20,6,48,Palette.Sun,1,0,5);
+            ui.Txt(p,sell?b.Name:c.Owner,47,12,291,39,29,White,Tall);
+            ui.Txt(p,sell?"Alıcı":"Satıcı",48,46,200,26,17,Muted);
             ui.Txt(p,sell?"Kalan hak   "+(3-b.attempts)+"/3":"Stok   "+Game.cars.Count+"/"+Game.Capacity,
                 347,24,151,38,17,sell&&b.attempts==2?Warm:Aqua,Bold,MiddleRight);
 
@@ -98,9 +100,8 @@ namespace Kiyi
                 b.interest==Interest.Discount?"Araç hoşuma gitti. Fiyatta biraz indirim yapabilir misiniz?":
                 b.wantsReport?"Raporu gördüm. Fiyatta anlaşırsak aracı alırım.":"Bugün alabilirim. Bu fiyata el sıkışalım mı?";
             bool response=!string.IsNullOrWhiteSpace(reply);
-            ui.Fill(p,22,84,476,76,Graphite,.77f,8);
-            ui.Fill(p,22,96,4,52,response?Warm:Aqua,1,2);
-            ui.Txt(p,response?reply:line,40,85,441,74,18,response?Warm:White,Body,MiddleLeft,true);
+            ui.Fill(p,22,84,476,76,"F5EFDE",1,2);
+            ui.Txt(p,response?reply:"“"+line+"”",40,85,441,74,18,response?"93341D":Night,Body,MiddleLeft,true);
             int original=sell?b.cash:c.ask;
             ui.Txt(p,sell?"Alıcının teklifi":"Satıcının fiyatı",22,170,219,37,19,Muted);
             ui.Txt(p,Money(original),247,167,251,43,25,White,Bold,MiddleRight);
@@ -116,9 +117,9 @@ namespace Kiyi
             if(needs)
                 ui.Btn(p,"Belge al  •  "+Money(ReportFee),229,501,269,54,()=>TradeCertify(c,b),Warm,Night,Symbol.Doc,18);
             else if(sell)
-                ui.Btn(p,"Teklif et ve sat",229,501,269,54,()=>TradeSell(c,b,false),Aqua,Night,Symbol.Sell);
+                ui.Btn(p,"Teklif et ve sat",229,501,269,54,()=>TradeSell(c,b,false),Gold,Night,Symbol.Sell);
             else
-                ui.Btn(p,"Teklif et ve al",229,501,269,54,()=>TradeBuy(c),Aqua,Night,Symbol.Key);
+                ui.Btn(p,"Teklif et ve al",229,501,269,54,()=>TradeBuy(c),Gold,Night,Symbol.Key);
         }
 
         void TradeListing(RectTransform p,Car c)
@@ -154,9 +155,9 @@ namespace Kiyi
             bool listing=ScreenMode==Page.Car;
             int minimum=listing?c.Value/2:100;
             int maximum=buy?c.ask:listing?2*c.Value:int.MaxValue-100000;
-            ui.Txt(p,label,22,228,285,34,19,Aqua,Bold);
+            ui.Txt(p,label,22,228,285,34,19,Gold,Bold);
 
-            var amount=ui.Txt(p,"",22,266,476,61,39,White,Bold,MiddleCenter);
+            var amount=ui.Txt(p,"",22,266,476,61,39,Ivory,Tall,MiddleCenter);
             ui.Fill(p,22,438,476,46,Graphite,.5f,6);
             ui.Txt(p,buy?"Kalan bakiye":listing?"Beklenen kâr":"Satış kârı",36,438,207,46,18,Muted);
             var net=ui.Txt(p,"",249,438,235,46,20,Aqua,Bold,MiddleRight);
@@ -164,7 +165,7 @@ namespace Kiyi
             {
                 price=Mathf.Clamp(value,minimum,maximum);
                 amount.text=Money(price);
-                amount.fontSize=39;
+                amount.fontSize=46;
                 Kit.Fit(amount);
                 long difference=buy?Game.cash-price:price-c.cost;
                 net.text=(!buy&&difference>0?"+":"")+Money(difference);

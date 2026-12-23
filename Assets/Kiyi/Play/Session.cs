@@ -201,8 +201,25 @@ namespace Kiyi
             Draw();
         }
 
+        readonly System.Collections.Generic.Dictionary<Page,int> focusByPage=new();
+        Page drawnPage;
+        UnityEngine.UI.Button[] controls=Array.Empty<UnityEngine.UI.Button>();
+        RectTransform focusRing;
+        UnityEngine.UI.Button preferredFocus;
+
         void Draw()
         {
+            var events=UnityEngine.EventSystems.EventSystem.current;
+            if(events && events.currentSelectedGameObject)
+            {
+                for(int i=0;i<controls.Length;i++)
+                    if(controls[i] && controls[i].gameObject==events.currentSelectedGameObject)
+                        focusByPage[drawnPage]=i;
+            }
+            if(drawnPage==Page.Walk) focusByPage.Clear();
+            drawnPage=ScreenMode;
+            controls=Array.Empty<UnityEngine.UI.Button>();
+            preferredFocus=null;
             Kit.Clear(layer);
             album.Trim();
             Kit.Place(layer,0,0,ui.W,ui.H);
@@ -227,6 +244,47 @@ namespace Kiyi
                 case Page.Service: Workshop(content);break;
                 case Page.Race: case Page.Stake: case Page.LeaveRace: case Page.Result: RacePage(content);break;
             }
+            if(!content || !content.gameObject.activeInHierarchy || !events) return;
+            controls=content.GetComponentsInChildren<UnityEngine.UI.Button>();
+            if(controls.Length==0)return;
+            bool rail=ScreenMode==Page.Title||ScreenMode==Page.Pause;
+            if(rail)
+            {
+                for(int i=0;i<controls.Length;i++)
+                    controls[i].navigation=new UnityEngine.UI.Navigation
+                    {
+                        mode=UnityEngine.UI.Navigation.Mode.Explicit,
+                        selectOnUp=controls[(i+controls.Length-1)%controls.Length],
+                        selectOnDown=controls[(i+1)%controls.Length]
+                    };
+            }
+            else
+            {
+                var ring=ui.Fill(content,0,0,1,1,Palette.Gold,1,4);
+                ring.outline=3;
+                focusRing=ring.rectTransform;
+            }
+            int index=0;
+            if(ScreenMode!=Page.Reset && ScreenMode!=Page.ConfirmSale && ScreenMode!=Page.LeaveRace)
+            {
+                if(!focusByPage.TryGetValue(ScreenMode,out index) && preferredFocus)
+                    index=Mathf.Max(0,Array.IndexOf(controls,preferredFocus));
+            }
+            if(index>=controls.Length || !controls[index].interactable)
+                index=Array.FindIndex(controls,b=>b.interactable);
+            if(index>=0)controls[index].Select();
+            UpdateFocus();
+        }
+
+        void UpdateFocus()
+        {
+            if(!focusRing || !focusRing.gameObject.activeInHierarchy) return;
+            var current=UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if(!current || !current.transform.IsChildOf(layer))return;
+            var target=(RectTransform)current.transform;
+            if(focusRing.parent==target)return;
+            focusRing.SetParent(target,false);
+            Kit.Place(focusRing,-3,-3,target.rect.width+6,target.rect.height+6);
         }
 
         void Back()
@@ -256,13 +314,14 @@ namespace Kiyi
         {
             if(ui==null) return;
             if(ui.Resize()) Draw();
+            UpdateFocus();
             if(hintTime>0 && (hintTime-=dt)<=0 && toast) toast.gameObject.SetActive(false);
             ignoreLook=Mathf.Max(0,ignoreLook-dt);
             if(keys.Hit(Key.Back)) Back();
             else if(ScreenMode==Page.Title)
             {
                 TitleCamera();
-                if(keys.Hit(Key.Dash)) { if(hasSave) Begin(true); else NewGame(); }
+                // Submit goes through InputSystemUIInputModule, including Enter and gamepad A.
             }
             else if(ScreenMode==Page.Delivery) Deliver(dt);
             else if(ScreenMode==Page.Photo) PhotoControl(dt);

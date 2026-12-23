@@ -38,6 +38,7 @@ namespace Kiyi
             {
                 var e=new GameObject("Girdi",typeof(EventSystem),typeof(InputSystemUIInputModule));
                 e.transform.SetParent(parent,false);
+                e.GetComponent<InputSystemUIInputModule>().deselectOnBackgroundClick=false;
             }
             type=new Font[4];
             var names=new[]{"KiyiBody","KiyiBold","KiyiTall","KiyiDisplay"};
@@ -154,12 +155,12 @@ namespace Kiyi
             var cb=b.colors;
             cb.normalColor=new Color(1,1,1);
             cb.highlightedColor=new Color(1.38f,1.38f,1.38f);
-            cb.selectedColor=cb.normalColor;
+            cb.selectedColor=cb.highlightedColor;
             cb.pressedColor=new Color(.67f,.84f,.86f);
             cb.disabledColor=new Color(.67f,.67f,.67f,.58f);
             cb.fadeDuration=.065f;
             b.colors=cb;
-            b.navigation=new Navigation{mode=Navigation.Mode.None};
+            b.navigation=new Navigation{mode=Navigation.Mode.Automatic};
             b.interactable=callback!=null;
             if(callback!=null)b.onClick.AddListener(()=>{tap?.Invoke();callback();});
             return b;
@@ -168,7 +169,7 @@ namespace Kiyi
         public Button Btn(Transform p,string label,float x,float y,float w,float h,Action action,
             string fill=Graphite,string ink=White,Symbol? icon=null,int size=20)
         {
-            var gr=Fill(p,x,y,w,h,fill,1,7);
+            var gr=Fill(p,x,y,w,h,fill,1,3);
             var b=Click(gr,action,label);
             float pad=icon==null?0:29;
             if(icon.HasValue) Icon(gr.transform,icon.Value,15,(h-22)/2,22,ink);
@@ -177,7 +178,7 @@ namespace Kiyi
         }
         public Button Mini(Transform p,Symbol icon,float x,float y,float d,Action action,string fill=Graphite,string ink=White)
         {
-            var gr=Fill(p,x,y,d,d,fill,1,7);
+            var gr=Fill(p,x,y,d,d,fill,1,3);
             var b=Click(gr,action,icon.ToString());
             Icon(gr.transform,icon,d*.225f,d*.225f,d*.55f,ink);
             return b;

@@ -7,7 +7,7 @@ namespace Kiyi
 {
     // The finish number is read by KiyiAuto.shader. The second channel controls
     // the clear coat, the other two carry local coordinates for tread and plates.
-    internal enum Finish { Trim, Paint, Glass, Metal, Lamp, Brake, Reverse, Tread, Plate, Rotor, Windscreen, MeshGrille }
+    internal enum Finish { Trim, Paint, Glass, Metal, Lamp, Brake, Reverse, Tread, Plate, Rotor, Windscreen, MeshGrille, SideWindow }
 
     internal readonly struct Enamel
     {
@@ -35,7 +35,8 @@ namespace Kiyi
             Wall = new Enamel(0x393e46, Finish.Trim, .14f),
             Graphite = new Enamel(0x373f4d, Finish.Trim, .31f),
             Piano = new Enamel(0x172131, Finish.Trim, .82f),
-            Tint = new Enamel(0x173447, Finish.Glass, .96f),
+            Tint = new Enamel(0x173447, Finish.SideWindow, .96f),
+            Privacy = new Enamel(0x101f30, Finish.SideWindow, .96f),
             Laminated = new Enamel(0x152635, Finish.Windscreen, .96f),
             Honeycomb = new Enamel(0x0d1016, Finish.MeshGrille, .14f),
             Smoke = new Enamel(0x0f2336, Finish.Glass, .88f),

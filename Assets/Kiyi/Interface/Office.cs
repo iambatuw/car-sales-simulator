@@ -28,19 +28,21 @@ namespace Kiyi
                 market?"CUMARTESİ":atComputer?"OFİS BİLGİSAYARI":"HIZLI ERİŞİM");
             if(atComputer)
             {
-                void Tab(Page page,string label,Symbol icon,int x,int width)
+                ui.Fill(p,32,96,1120,50,"0A1C2B");
+                void Tab(Page page,string label,int x,int width)
                 {
                     bool chosen=ScreenMode==page;
-                    ui.Btn(p,label,x,98,width,48,()=>
-                    {
-                        if(!chosen) OpenOffice(page);
-                    },chosen?Aqua:Graphite,chosen?Ink:White,icon,18);
+                    var tab=ui.Fill(p,x,96,width,50,chosen?"244358":"132D40");
+                    var tabButton=ui.Click(tab,()=>{if(!chosen) OpenOffice(page);},label);
+                    if(chosen)preferredFocus=tabButton;
+                    if(chosen)ui.Fill(tab.transform,0,46,width,4,Gold);
+                    ui.Txt(tab.transform,label,5,0,width-10,46,20,chosen?Gold:White,Bold,MiddleCenter);
                 }
-                Tab(Page.Office,"Bireysel ilanlar",Symbol.Monitor,32,239);
-                Tab(Page.Stock,"Stok ve ilanlar",Symbol.Car,281,235);
-                Tab(Page.Shop,"Mülkler",Symbol.House,526,202);
-                Tab(Page.Ledger,"Hesaplar",Symbol.Chart,738,202);
-                Tab(Page.Day,"Takvim",Symbol.Clock,950,202);
+                Tab(Page.Office,"Bireysel ilanlar",32,242);
+                Tab(Page.Stock,"Stok ve ilanlar",276,240);
+                Tab(Page.Shop,"Mülkler",518,208);
+                Tab(Page.Ledger,"Hesaplar",728,210);
+                Tab(Page.Day,"Takvim",940,212);
             }
             else
             {
@@ -83,31 +85,27 @@ namespace Kiyi
             for(int j=0;j<6 && start+j<cars.Count;j++)
             {
                 var c=cars[start+j];
-                var face=ui.Fill(p,(j%3)*378,(j/3)*232,364,220,Night,.96f,8);
-                ui.Click(face,()=>Inspect(c,ScreenMode,atComputer),c.Name);
+                int column=j/3,row=j%3;
+                var face=ui.Fill(p,column*568,row*154,552,146,"F5EFDE");
+                var button=ui.Click(face,()=>Inspect(c,ScreenMode,atComputer),c.Name);
+                if(j==0)preferredFocus=button;
+                var colors=button.colors;
+                colors.highlightedColor=new Color(.97f,.91f,.77f);
+                colors.selectedColor=colors.highlightedColor;
+                button.colors=colors;
                 var tile=face.rectTransform;
-                ui.Photo(tile,Picture(c),0,0,364,151);
-                ui.Fade(tile,0,89,364,62,Night,0,Night,1,true);
-                string tag=stock?(c.listed?"Yayında":c.photo>0?"Fotoğraf hazır":"İlanda değil"):c.year.ToString();
-                float width=stock?139:64;
-                ui.Fill(tile,10,10,width,28,Night,.91f,5);
-                ui.Txt(tile,tag,12,10,width-4,28,15,stock&&c.listed?Aqua:White,Bold,MiddleCenter);
-                if(stock&&c.buyers.Count>0)
-                {
-                    ui.Fill(tile,265,10,89,28,Night,.91f,5);
-                    ui.Txt(tile,c.buyers.Count+" alıcı",267,10,85,28,15,Gold,Bold,MiddleCenter);
-                }
-                if(!stock && !market && Game.purchased==0 && Game.cars.Count==0 && start+j==0 && c.ask<=Game.cash)
-                {
-                    ui.Fill(tile,190,10,164,28,Aqua,1,5);
-                    ui.Txt(tile,"Başlangıç fırsatı",193,10,158,28,16,Ink,Bold,MiddleCenter);
-                }
-                ui.Heading(tile,c.Name,15,112,335,28);
-                ui.Txt(tile,(stock?c.year+"   •   ":"")+c.km.ToString("N0",Tr)+" km   •   "+c.Spec.gearbox,
-                    15,148,333,26,16,Muted);
-                ui.Txt(tile,Money(c.ask),15,173,231,39,22,Aqua,Bold);
-                ui.Txt(tile,stock?"Yönet":"İncele",245,174,75,37,16,White,Bold,MiddleRight);
-                ui.Icon(tile,Symbol.Arrow,326,182,20,Aqua);
+                ui.Photo(tile,Picture(c),0,0,212,146);
+                ui.Fill(tile,212,0,4,146,stock&&c.listed?Jade:"CC5938");
+                ui.Txt(tile,c.Name,233,8,308,41,30,Night,Tall);
+                ui.Txt(tile,c.year+"   ·   "+c.km.ToString("N0",Tr)+" km   ·   "+c.Spec.gearbox,
+                    234,48,309,25,17,Graphite,Bold);
+                string captionLine=stock?(c.listed?(c.buyers.Count>0?c.buyers.Count+" alıcı bekliyor":"Yayında"):c.photo>0?"Fotoğraf hazır":"İlanda değil"):c.Spec.type;
+                ui.Txt(tile,captionLine,234,72,166,24,16,"48555A");
+                if(!stock && c.ask<=Game.cash)
+                    ui.Txt(tile,"Bütçene uygun",403,72,127,24,15,"125449",Bold,MiddleRight);
+                ui.Fill(tile,233,100,298,1,Ink,.21f);
+                ui.Txt(tile,Money(c.ask),233,102,259,40,26,c.ask>Game.cash&&!stock?"92391D":"125449",Bold);
+                ui.Icon(tile,Symbol.Arrow,505,110,23,Night);
             }
             if(cars.Count==0)
             {
@@ -122,7 +120,7 @@ namespace Kiyi
             ui.Txt(p,Money(Game.cash),34,468,229,44,22,White,Bold);
             ui.Txt(p,"Stok   "+Game.cars.Count+" / "+Game.Capacity,264,468,157,44,18,
                 Game.cars.Count>=Game.Capacity?Warm:Muted,Bold);
-            string caption=stock?"İlan için fotoğraf gerekli":market?"Pazar araçları":"Her gün yeni ilanlar";
+            string caption=stock?"Düzenlemek için bir araç seç":market?"Pazarda "+cars.Count+" araç":cars.Count+" ilan   ·   Fiyat teklif etmek için araç seç";
             ui.Txt(p,caption,425,468,451,44,17,Muted,Body,MiddleRight);
             OfficePager(p,937,469,pages);
         }
@@ -135,9 +133,9 @@ namespace Kiyi
                 var item=Property.All[i];
                 int y=i*88;
                 bool owned=Game.Owns(i), active=Game.activeShop==i;
-                ui.Fill(p,0,y,1120,78,Night,.92f,8);
+                if(i>0)ui.Rule(p,0,y-5,1120);
                 if(active) ui.Fill(p,0,y+11,4,56,Aqua,1,2);
-                ui.Fill(p,16,y+13,52,52,Graphite,1,8);
+
                 ui.Icon(p,item.Home?Symbol.House:Symbol.Garage,27,y+24,30,owned?Aqua:Gold);
                 ui.Txt(p,item.name,88,y+6,304,36,22,White,Bold);
                 ui.Txt(p,item.area+"   •   "+item.size+" m²",88,y+39,298,30,17,Muted);

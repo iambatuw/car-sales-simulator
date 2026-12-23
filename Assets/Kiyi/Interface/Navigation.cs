@@ -37,26 +37,24 @@ namespace Kiyi
             var h=hud=new Dashboard();
             float w=ui.W,b=ui.H-24,c=w*.5f;
             var left=ui.Group(layer,24,24,310,54,"Kıyıkent");
-            ui.Fill(left,0,0,310,54,Night,.94f,9);
-            ui.Brand(left,14,15,24);
-            ui.Txt(left,"KIYIKENT",51,0,93,54,23,White,TypeFace.Tall);
-            ui.Fill(left,148,12,1,30,Muted,.32f);
-            h.caption=ui.Txt(left,"",161,6,78,17,13,Aqua,TypeFace.Bold);
-            h.day=ui.Txt(left,"",161,22,86,25,16,White,TypeFace.Bold);
-            h.clock=ui.Txt(left,"",244,0,54,54,23,White,TypeFace.Tall,TextAnchor.MiddleRight);
+            ui.Fill(left,0,0,310,54,Night,.95f,0,9);
+            ui.Fill(left,5,0,6,54,Palette.Sun,1,0,9);
+            h.caption=ui.Txt(left,"",27,0,74,54,16,Gold,TypeFace.Bold);
+            h.day=ui.Txt(left,"",103,0,106,54,19,White,TypeFace.Bold);
+            ui.Fill(left,211,11,1,32,Muted,.45f);
+            h.clock=ui.Txt(left,"",218,0,76,54,29,Ivory,TypeFace.Tall,TextAnchor.MiddleRight);
 
-            var wallet=ui.Group(layer,w-320,24,296,54,"Bakiye ve itibar");
-            ui.Fill(wallet,0,0,296,54,Night,.94f,9);
-            ui.Icon(wallet,Symbol.Star,14,15,24,Gold);
-            h.stars=ui.Txt(wallet,"",45,0,40,54,22,Gold,TypeFace.Bold);
-            ui.Fill(wallet,90,12,1,30,Muted,.32f);
-            h.money=ui.Txt(wallet,"",99,0,180,54,25,Aqua,TypeFace.Bold,TextAnchor.MiddleRight);
+            var wallet=ui.Group(layer,w-332,24,296,54,"Bakiye ve itibar");
+            ui.Fill(wallet,0,0,296,54,Night,.95f,0,9);
+            ui.Icon(wallet,Symbol.Star,17,15,24,Gold);
+            h.stars=ui.Txt(wallet,"",47,0,42,54,22,Gold,TypeFace.Bold);
+            ui.Fill(wallet,92,12,1,30,Muted,.32f);
+            h.money=ui.Txt(wallet,"",102,0,179,54,31,Ivory,TypeFace.Tall,TextAnchor.MiddleRight);
 
             if(race==null)
             {
-                ui.Fill(left,0,64,310,51,Night,.89f,7);
-                ui.Fill(left,0,73,4,33,Aqua,1,2);
-                h.objective=ui.Txt(left,"",15,65,286,49,16,White,TypeFace.Bold,TextAnchor.MiddleLeft,true);
+                ui.Fade(left,0,58,335,60,Night,.94f,Night,.66f);
+                h.objective=ui.Txt(left,"",15,61,312,54,17,White,TypeFace.Bold,TextAnchor.MiddleLeft,true);
             }
             else
             {
@@ -80,11 +78,11 @@ namespace Kiyi
             h.metres=ui.Txt(h.bearing,"",201,0,66,54,18,Gold,TypeFace.Bold,TextAnchor.MiddleRight);
 
             var radar=ui.Group(layer,24,b-220,257,220,"Navigasyon");
-            ui.Fill(radar,0,0,257,220,Night,.97f,9);
+            ui.Fill(radar,0,0,257,220,Night,.97f,3);
             h.map=ui.Group(radar,6,6,245,174,"Kent planı").gameObject.AddComponent<MapGraphic>();
             if(race==null)
             {
-                ui.Key(radar,"M",12,187,26,25,Aqua);
+                ui.Key(radar,"M",12,187,26,25,Gold);
                 ui.Txt(radar,"Harita",46,181,85,37,16,White,TypeFace.Bold);
             }
             else
@@ -105,7 +103,7 @@ namespace Kiyi
 
             h.drive=ui.Group(layer,w-259,b-112,235,112,"Gösterge");
             ui.Fill(h.drive,0,0,235,112,Night,.94f,9);
-            ui.Fill(h.drive,17,23,42,45,Aqua,1,6,4);
+            ui.Fill(h.drive,17,23,42,45,Gold,1,6,4);
             h.gear=ui.Txt(h.drive,"",19,23,42,45,28,Ink,TypeFace.Bold,TextAnchor.MiddleCenter);
             h.kmh=ui.Txt(h.drive,"",63,0,100,86,64,White,TypeFace.Tall,TextAnchor.MiddleRight);
             ui.Txt(h.drive,"km/sa",169,39,55,32,16,Muted,TypeFace.Bold);
@@ -118,7 +116,7 @@ namespace Kiyi
             ui.Fill(h.dot,2,2,6,6,White,.97f,3);
             h.promptPanel=ui.Group(layer,c-202,b-101,404,54,"Etkileşim");
             ui.Fill(h.promptPanel,0,0,404,54,Night,.96f,8);
-            ui.Fill(h.promptPanel,10,9,43,36,Aqua,1,5);
+            ui.Fill(h.promptPanel,10,9,43,36,Gold,1,5);
             h.key=ui.Txt(h.promptPanel,"",12,9,39,36,21,Ink,TypeFace.Bold,TextAnchor.MiddleCenter);
             h.action=ui.Txt(h.promptPanel,"",67,0,324,54,19,White,TypeFace.Bold);
             h.extra=ui.Group(layer,c-186,b-39,372,39,"Diğer eylemler");
@@ -157,18 +155,18 @@ namespace Kiyi
             if(h.dayNo!=Game.day)
             {
                 h.dayNo=Game.day;
-                HudText(h.caption,"GÜN "+Game.day,13);
-                HudText(h.day,Game.Weekday,16);
+                HudText(h.caption,Game.day+". gün",16);
+                HudText(h.day,Game.Weekday,19);
             }
             if(h.minute!=Game.minutes)
             {
                 h.minute=Game.minutes;
-                HudText(h.clock,Game.Clock,23);
+                HudText(h.clock,Game.Clock,29);
             }
             if(h.cash!=Game.cash)
             {
                 h.cash=Game.cash;
-                HudText(h.money,Business.Money(Game.cash),25);
+                HudText(h.money,Business.Money(Game.cash),31);
             }
             if(h.rep!=Game.reputation)
             {
