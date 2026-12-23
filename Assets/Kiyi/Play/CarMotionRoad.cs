@@ -24,9 +24,20 @@ namespace Kiyi
             return Mathf.MoveTowards(speed,Mathf.Sign(throttle)*limit,Mathf.Abs(throttle)*Mathf.Max(.3f,acceleration)*dt);
         }
 
+        // The outer lanes run through +/-210. Only the visible quay and parapets
+        // should stop a vehicle. Keep a final footprint guard beyond those walls.
+        public static bool InsideTown(Vector3 p,Vector3 half,Quaternion rotation)
+        {
+            var x=rotation*Vector3.right*half.x;
+            var z=rotation*Vector3.forward*half.z;
+            float depth=Mathf.Abs(x.z)+Mathf.Abs(z.z);
+            return Mathf.Abs(p.x)+Mathf.Abs(x.x)+Mathf.Abs(z.x)<=220 &&
+                   p.z+depth<=220 && p.z-depth>=-219;
+        }
+
         public static bool Walkable(Vector3 p)
         {
-            return Mathf.Abs(p.x)<215 && Mathf.Abs(p.z)<215 &&
+            return InsideTown(p,new Vector3(.315f,0,.315f),Quaternion.identity) &&
                 !Physics.CheckCapsule(p+Vector3.up*.39f,p+Vector3.up*1.53f,.315f,(1<<8)|1,QueryTriggerInteraction.Ignore);
         }
 
@@ -70,20 +81,21 @@ namespace Kiyi
 
         public static bool Roll(DisplayCar car,float speed,float steer,bool brake,float dt)
         {
+            Physics.SyncTransforms();
             var transform=car.Transform;
             Vector3 pos=transform.position;
             Quaternion dir=transform.rotation;
             int count=Mathf.Max(1,Mathf.CeilToInt(Mathf.Abs(speed)*dt/.35f));
             float turn=Turn(speed,steer,brake,dt)/count;
             float step=speed*dt/count;
-            var size=new Vector3(car.model.Width*.47f,.58f,car.model.Length*.478f);
+            var size=new Vector3(car.model.Width*.47f,.58f,car.model.Length*.5f);
             bool hit=false;
             for(int i=0;i<count;i++)
             {
                 var rot=dir*Quaternion.Euler(0,turn,0);
                 var p=pos+rot*Vector3.forward*step;
                 p.y=Ground(p);
-                if(Mathf.Abs(p.x)>213.5f || Mathf.Abs(p.z)>213.5f ||
+                if(!InsideTown(p,size,rot) ||
                     Physics.CheckBox(p+Vector3.up*.76f,size,rot,(1<<8)|1,QueryTriggerInteraction.Ignore))
                 {
                     hit=true;

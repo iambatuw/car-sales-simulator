@@ -20,7 +20,7 @@ namespace Kiyi
         public static Vector3 Visitor(int i) => Centre(i)+new Vector3(3.65f,0,8.4f);
         public static Vector3 VisitorCar(int i) => Centre(i)+new Vector3(-18,0,8.8f);
         public static Vector3 Entry(int i) => Centre(i)+new Vector3(0,0,-18.5f);
-        public static Vector3 Board(int i) => Centre(i)+new Vector3(0,0,i<3?-10.4f:i<5?-7.9f:-6);
+        public static Vector3 Board(int i) => Centre(i)+new Vector3(i<3?10:4.6f,0,i<3?-16.95f:-7.9f);
         public static Vector3 Slot(int i,int slot)
         {
             if(i==Market) return Centre(i)+new Vector3((slot%3-1)*9,0,slot/3==0?-6:7);
@@ -34,7 +34,7 @@ namespace Kiyi
         public static Vector3 MarketSeller(int slot) => Slot(Market,slot)+new Vector3(1.5f,0,-2.5f);
         public static float Heading(int site,int slot) => site==Market ? 156 : 203;
         public static Vector3 TravelPoint(int i) => i<3 ? Centre(i)+new Vector3(0,0,-9.2f) :
-            i==Market ? Centre(i)+new Vector3(0,0,-13) : Centre(i)+new Vector3(0,0,-10);
+            i>=3 && i<=Market ? Entry(i) : Centre(i)+new Vector3(0,0,-10);
     }
 
     public static class Palette

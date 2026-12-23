@@ -14,8 +14,15 @@ namespace Kiyi
                 b.Floor(0, -.88f, -627, 1960, 822, Lagoon);
                 b.Draw(owner, block.transform, water, false);
 
-                b.Box(0, -.734f, -217.69f, 432.16f, 1.532f, 3.42f, Limestone, Iron);
-                b.Box(0, .045f, -219.26f, 432, .226f, .52f, Cream);
+                b.Box(0, -.734f, -217.75f, 432, 1.532f, 3.5f, Limestone, Iron);
+                b.Box(0, .045f, -219.26f, 440, .226f, .52f, Cream);
+                Solid(0, .5f, -219.26f, 440, 1, .52f);
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    b.Box(sign * 218, .951f, -219.21f, 4, .081f, .105f, Timber);
+                    b.Box(sign * 218, .462f, -219.21f, 4, .035f, .039f, Iron);
+                }
+                b.Box(216, .55f, -219.21f, .132f, .881f, .132f, Iron);
                 for (int x = -216; x < 216; x += 3)
                 {
                     b.Box(x, .55f, -219.21f, .132f, .881f, .132f, Iron);
@@ -24,6 +31,7 @@ namespace Kiyi
                     if (x % 18 == 0)
                     {
                         b.Post(x, .041f, -217.27f, 3.97f, .106f, .062f, Iron);
+                        Solid(x, 2, -217.27f, .2f, 4, .2f);
                         b.Post(x, 3.92f, -217.27f, .17f, .081f, .271f, Iron);
                         e.Post(x, 4.07f, -217.27f, .5f, .218f, .294f, Cream);
                         b.Post(x, 4.56f, -217.27f, .197f, .381f, .071f, Iron);

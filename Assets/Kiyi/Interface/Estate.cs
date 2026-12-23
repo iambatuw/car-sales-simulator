@@ -42,7 +42,7 @@ namespace Kiyi
             }
             else
             {
-                View.transform.position=origin+(home?new Vector3(-9,9,-28):new Vector3(-7,8+index*1.4f,-23-index*2.8f));
+                View.transform.position=origin+(home?new Vector3(-6,8,-33):new Vector3(-5,8+index*1.4f,-29-index*2.8f));
                 View.transform.LookAt(origin+new Vector3(0,home?3.1f:2.2f+index*.72f,home?1:2));
             }
             // Offset the centre of interest to the left of the inspector.

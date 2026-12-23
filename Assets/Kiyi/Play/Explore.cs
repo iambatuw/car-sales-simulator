@@ -211,8 +211,8 @@ namespace Kiyi
             else
             {
                 foot=TownMap.TravelPoint(destination);
+                if(destination>=3 && destination<=TownMap.Market) pitch=destination==4?-12:-7;
                 if(destination<3&&destination!=Game.activeShop)foot=TownMap.Entry(destination)+Vector3.forward*5;
-                if(destination==TownMap.Market&&!Game.MarketOpen) foot=TownMap.Entry(destination);
                 if(!CarMotion.Walkable(foot))foot=TownMap.Entry(destination);
             }
             Show(Page.Walk);

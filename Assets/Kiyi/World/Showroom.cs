@@ -76,11 +76,43 @@ namespace Kiyi
                     s.Box(half*j*.144f,yy+1.8f,6.61f,.19f,3.65f,.35f,Steel);
                 s.Box(0,yy+3.71f,cz+.6f,half*2.05f,.35f,d+.65f,wall);
                 s.Box(0,yy+.19f,6.56f,half*1.94f,.085f,.1f,accent,false,Lit);
+                // The upper storey steps back to make room for a planted sun terrace.
+                s.Box(0,yy,5.39f,half*1.96f,.23f,3.56f,DarkWood);
+                s.Box(0,yy+.98f,4.03f,half*1.94f,.082f,.095f,Steel);
+                for(int post=-8;post<=8;post++)
+                    s.Box(post*half*.12f,yy+.52f,4.03f,.06f,.96f,.08f,Graphite);
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*half*.66f;
+                    s.Box(x,yy+.29f,4.74f,4.82f,.4f,.81f,Ivory);
+                    for(int j=-3;j<=3;j++)
+                        grove.Place(planting,j%2==0?Plant.Agave:Plant.Amber,new Vector3(x+j*.62f,yy+.5f,4.74f),.9f);
+                    if(i==1)
+                    {
+                        // The boulevard branch has cedar sun screens and striped awnings.
+                        for(int j=0;j<8;j++)
+                            s.Box(side*(7.44f+j*.48f),yy+1.98f,6.18f,.14f,3.18f,.82f,Wood,false,Solid,29);
+                        for(int j=0;j<15;j++)
+                            s.Box(side*(.35f+j*.46f),yy+3.02f,5.24f,.46f,.14f,2.62f,j%2==0?Ivory:Sun);
+                    }
+                    else
+                    {
+                        s.Box(x,yy+3.4f,5.15f,7.66f,.2f,3.28f,White);
+                        for(int j=-2;j<=2;j++)
+                            s.Box(x+1.56f*j,yy+3.25f,5.15f,.095f,.11f,3.17f,Gold);
+                    }
+                }
                 if(i==2)
                 {
                     s.Box(-8,yy+5.45f,12,10,3.2f,7.2f,wall);
                     s.Box(-8,yy+5.3f,8.3f,9.2f,2.2f,.12f,Glass,false,Gloss);
                     s.Box(-8,yy+7.05f,12,11,.23f,8.5f,Graphite);
+                    s.Box(-8,yy+6.8f,7.84f,10.9f,.09f,.28f,Gold,false,Lit);
+                    for(int j=-3;j<=3;j++)
+                        s.Box(-8+j*1.5f,yy+5.31f,8.14f,.094f,2.32f,.2f,Graphite);
+                    s.Box(5,yy+4.07f,8,12,.43f,.86f,White);
+                    for(int j=0;j<5;j++)
+                        grove.Place(planting,Plant.Cypress,new Vector3(1+2*j,yy+4.26f,8),.32f);
                 }
             }
 

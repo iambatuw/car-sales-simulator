@@ -5,6 +5,16 @@ namespace Kiyi.Tests
 {
     public class MotionTests
     {
+        [Test] public void OuterLaneAllowsTurnsButStopsAtTheVisibleQuay()
+        {
+            var half=new Vector3(1,0,2.5f);
+            for(int a=0;a<360;a+=15)
+                Assert.IsTrue(CarMotion.InsideTown(new Vector3(-214,0,214),half,Quaternion.Euler(0,a,0)));
+            Assert.IsFalse(CarMotion.InsideTown(new Vector3(0,0,-217),half,Quaternion.identity));
+            Assert.IsTrue(CarMotion.InsideTown(new Vector3(0,0,-217),half,Quaternion.Euler(0,90,0)));
+            Assert.IsFalse(CarMotion.InsideTown(new Vector3(219,0,0),half,Quaternion.Euler(0,90,0)));
+        }
+
         [Test] public void SteeringNeedsMotionAndReversesWithDirection()
         {
             Assert.That(CarMotion.Turn(0,1,false,1),Is.Zero);

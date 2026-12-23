@@ -288,30 +288,73 @@ namespace Kiyi
 
         void Board(int i,bool owned)
         {
-            float z=i<3 ? -10.4f : -7.9f;
-            s.Box(0,1.1f,z,.15f,2.1f,.15f,Ink,true);
-            s.Box(0,1.65f,z,3.4f,1.4f,.12f,Ink,true);
-            s.Box(0,2.3f,z,3.42f,.1f,.13f,owned?Aqua:Sun);
-            s.Sign(owned?"MÜLKÜM":"SATILIK",0,1.85f,z-.07f,.36f,owned?Aqua:Ivory,3);
+            var point=TownMap.Board(i)-TownMap.Centre(i);
+            float x=point.x,z=point.z;
+            string accent=owned?Aqua:Sun;
+            // A timber easel sits beside the approach, clear of the central walkway.
+            foreach(int side in new[]{-1,1})
+            {
+                s.Box(x+side*1.19f,1.02f,z,.13f,1.98f,.16f,DarkWood,true);
+                s.Box(x+side*1.19f,.13f,z,.23f,.24f,.58f,Ink);
+            }
+            s.Box(x,1.36f,z,2.84f,1.25f,.19f,Ink,true);
+            s.Box(x,2,z,2.94f,.095f,.27f,accent);
+            s.Box(x,.76f,z,2.94f,.075f,.22f,DarkWood);
+            s.Box(x,1.25f,z-.108f,2.55f,.027f,.025f,accent);
+            s.Sign(owned?"MÜLKÜM":"SATILIK",x,1.6f,z-.136f,.31f,Ivory,2.53f);
             string subtitle=i<3 ? Property.All[i].slots+" ARAÇ" : Property.All[i].size+" M2";
-            s.Sign(subtitle,0,1.32f,z-.07f,.21f,White);
+            s.Sign(subtitle,x,1.01f,z-.136f,.18f,White);
         }
 
         void Pylon(float x,float z,string top,string bottom,string accent)
         {
-            s.Box(x,.34f,z,2.9f,.65f,1.32f,Ink,true);
-            s.Box(x,3.2f,z,1.6f,5.8f,.55f,Graphite,true);
-            s.Box(x,5.85f,z,3.44f,2.9f,.66f,Ink,true);
-            for(int k=-1;k<=1;k+=2)
+            using var input=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>("Pylon").bytes));
+            Color32 trim=Hex(accent);
+            AddPanel("Emaye",palette[Gloss]);
+            AddPanel("Işık",palette[Glow]);
+
+            // Local coordinates match the two preview faces in Tools/Models/pylon.py.
+            for(int side=-1;side<=1;side+=2)
             {
-                s.Box(x+k*.69f,2.47f,z-.31f,.044f,3.73f,.07f,accent,false,Lit);
-                s.Box(x+k*1.66f,5.85f,z,.13f,2.9f,.7f,accent,false,Lit);
+                int angle=side<0?0:180;
+                s.Sign(top,x,5.89f,z+side*.365f,.8f,"FFF1CB",2.77f,angle,Glow);
+                s.Sign(bottom,x,4.435f,z+side*.317f,.48f,accent,2.49f,angle,Glow);
+                for(int i=0;i<3;i++)
+                {
+                    float y=1.17f+i*1.14f;
+                    s.Collider(new Vector3(x+side*(.295f+.152f*(y-.6f)),y,z),new Vector3(.51f,1.14f,.46f));
+                }
             }
-            s.Box(x,5.84f,z-.35f,2.8f,.055f,.06f,accent,false,Lit);
-            s.Sign(top,x,6.46f,z-.36f,.67f,White,2.87f);
-            s.Sign(bottom,x,5.18f,z-.36f,.48f,accent,2.87f);
-            s.Sign(top,x,6.46f,z+.36f,.67f,White,2.87f,180);
-            s.Sign(bottom,x,5.18f,z+.36f,.48f,accent,2.87f,180);
+            s.Collider(new Vector3(x,.33f,z),new Vector3(2.1f,.6f,1.06f));
+            s.Collider(new Vector3(x,4.4f,z),new Vector3(3.21f,1.05f,.61f));
+            s.Collider(new Vector3(x,6,z),new Vector3(3.76f,1.98f,.71f));
+
+            Vector3 ReadVector() => new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
+
+            void AddPanel(string name,Material material)
+            {
+                int count=input.ReadInt32();
+                var indices=new int[input.ReadInt32()];
+                var vertices=new Vector3[count];
+                var normals=new Vector3[count];
+                var colors=new Color32[count];
+                for(int i=0;i<count;i++)
+                {
+                    vertices[i]=ReadVector();
+                    normals[i]=ReadVector();
+                    var c=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),255);
+                    colors[i]=c.r==0x47 && c.g==0xE4 && c.b==0xCE ? trim : c;
+                }
+                for(int i=0;i<indices.Length;i++) indices[i]=input.ReadUInt16();
+                var mesh=new Mesh{name=top+" "+name,vertices=vertices,normals=normals,colors32=colors};
+                mesh.SetIndices(indices,MeshTopology.Triangles,0);
+                mesh.UploadMeshData(true);
+                var panel=new GameObject(mesh.name,typeof(MeshFilter),typeof(MeshRenderer));
+                panel.transform.SetParent(planting,false);
+                panel.transform.localPosition=new Vector3(x,0,z);
+                panel.GetComponent<MeshFilter>().sharedMesh=mesh;
+                panel.GetComponent<MeshRenderer>().sharedMaterial=material;
+            }
         }
 
         void Pavement(float w,float z,float d,string baseColor,int pattern)

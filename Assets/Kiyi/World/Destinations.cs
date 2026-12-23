@@ -17,34 +17,23 @@ namespace Kiyi
             s.Box(0,.066f,-8,4,.025f,23,Steel);
             for(int j=0;j<15;j++) s.Box(0,.085f,1.65f-j*1.43f,3.6f,.03f,1.35f,Concrete);
             s.Box(0,.15f,7,half*2+3,.24f,15,stone);
-            for(int f=0;f<(mansion?3:2);f++)
-            {
-                float x=f==0 ? 0 : f==1?-2:4;
-                float w=half-1.75f*f;
-                float y=.28f+f*3.55f;
-                s.Box(x,y+1.7f,7,2*w,3.4f,10.75f,stone,true);
-                s.Box(x,y+1.68f,1.54f,2*w-.45f,2.93f,.24f,Glass,false,Gloss);
-                s.Box(x,y+3.51f,6,2*w+1.2f,.33f,13.25f,trim);
-                s.Box(x,y+3.4f,.055f,2*w+1.16f,.075f,.18f,Warm,false,Glow);
-                s.Box(x,y+.26f,1.25f,2*w,.31f,.73f,stone);
-                for(int k=-4;k<=4;k++)
-                {
-                    s.Box(x+w*.24f*k,y+1.75f,1.34f,.145f,3.45f,.2f,Graphite);
-                    if(k==-3||k==2)
-                        s.Box(x+w*.24f*k,y+1.75f,.75f,1.26f,3.5f,1.86f,stone);
-                }
-                for(int k=0;k<14;k++)
-                    s.Box(x+w-3.83f+k*.26f,y+1.79f,1.07f,.125f,3.5f,.34f,Wood);
-                if(f>0)
-                {
-                    s.Box(x,y+.54f,-.5f,2*w,1.08f,.12f,Sky,false,Window);
-                    s.Box(x,y+1.12f,-.5f,2*w,.08f,.15f,Graphite);
-                }
-            }
+            if(mansion) WaterfrontHouse(stone);
+            else PalmHouse(stone,trim);
+
+            // A sheltered double door keeps the centre of the path clear.
             s.Box(0,1.48f,.82f,2.72f,2.8f,.28f,DarkWood,true);
-            s.Box(.99f,1.45f,.57f,.075f,1.51f,.13f,Gold);
-            s.Box(0,3.1f,.56f,4.46f,.76f,.4f,Ink);
-            s.Sign(mansion?"YALI KONAK":"PALMİYE VİLLA",0,3.12f,.32f,.34f,Ivory,4.1f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                s.Box(side*.63f,1.53f,.65f,1.17f,2.42f,.09f,Wood);
+                s.Box(side*.63f,1.88f,.58f,.76f,1.31f,.06f,Glass,false,Gloss);
+                s.Box(side*.19f,1.38f,.51f,.052f,.87f,.12f,Gold,false,Gloss);
+                s.Box(side*1.69f,1.58f,.94f,.49f,3.04f,1.44f,stone,true);
+                s.Box(side*1.69f,1.95f,.16f,.25f,.75f,.18f,Ink);
+                s.Box(side*1.69f,1.95f,.04f,.15f,.55f,.13f,Ivory,false,Glow);
+            }
+            s.Box(0,3.1f,.13f,4.46f,.76f,1.12f,Ink);
+            s.Sign(mansion?"YALI KONAK":"PALMİYE VİLLA",0,3.12f,-.45f,.34f,Ivory,4.1f);
+            s.Box(0,3.52f,.08f,4.82f,.12f,1.84f,trim);
             if(!owned) Board(i,false);
             for(int r=-1;r<2;r+=2) Pot(2.7f*r,-.8f,1.24f);
             s.Box(-9,.13f,-8.5f,11,.24f,12,stone);
@@ -64,6 +53,141 @@ namespace Kiyi
             for(int k=0;k<12;k++) s.Box(9.84f,.104f,-15+k*1.16f,8.3f,.014f,.041f,White);
             Palm(5,-11,1.1f);
             Palm(15,-6,1.25f);
+        }
+
+        void PalmHouse(string stone,string trim)
+        {
+            for(int floor=0;floor<2;floor++)
+            {
+                float x=floor==0?0:-2, w=floor==0?11:9.25f, y=.28f+floor*3.55f;
+                s.Box(x,y+1.7f,7,2*w,3.4f,10.75f,stone,true);
+                s.Box(x,y+3.51f,6,2*w+1.2f,.33f,13.25f,trim);
+                s.Box(x,y+3.32f,6,2*w+.91f,.06f,13.06f,Wood);
+                s.Box(x,y+3.27f,-.42f,2*w+.64f,.05f,.11f,Ivory,false,Glow);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float z=7+side*5.46f;
+                    s.Box(x,y+1.68f,z,2*w-.45f,2.93f,.24f,Glass,false,Gloss);
+                    for(int k=-4;k<=4;k++)
+                        s.Box(x+w*.24f*k,y+1.74f,z+side*.16f,.14f,3.41f,.18f,trim);
+                    s.Box(x+w*side,y+1.72f,7,.19f,2.63f,8.42f,Glass,false,Gloss);
+                    for(int k=-2;k<=2;k++)
+                        s.Box(x+(w+.12f)*side,y+1.72f,7+2.06f*k,.14f,3.12f,.13f,trim);
+                }
+                for(int k=0;k<14;k++)
+                    s.Box(x+w-3.83f+k*.26f,y+1.72f,1.07f,.125f,3.42f,.47f,Wood,false,Solid,-24);
+                s.Box(x-w*.72f,y+1.72f,.75f,1.46f,3.45f,1.86f,stone,floor==0);
+                if(floor==0) continue;
+                s.Box(x,y+.54f,-.5f,2*w,1.08f,.12f,Sky,false,Window);
+                s.Box(x,y+1.12f,-.5f,2*w,.08f,.15f,Graphite);
+                for(int k=-4;k<=4;k++)
+                    s.Box(x+w*.25f*k,y+.54f,-.5f,.06f,1.1f,.14f,Graphite);
+            }
+            // A tall limestone core anchors the cantilevered sun terrace.
+            s.Box(-9.92f,4.5f,3.3f,2.25f,8.58f,5.36f,"DFC5A2",true);
+            for(int k=0;k<18;k++)
+                s.Box(-9.92f,.48f+k*.47f,.57f,2.28f,.432f,.14f,k%3==0?"E8D4B2":"F5E4C9");
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=-4+side*4.8f;
+                for(int k=0;k<2;k++)
+                    s.Box(x,8.68f,1.29f+5*k,.18f,2.6f,.18f,trim);
+                s.Box(x,9.92f,3.8f,.26f,.24f,6.34f,trim);
+            }
+            for(int k=0;k<14;k++) s.Box(-4,10.1f,.82f+k*.46f,10.61f,.17f,.24f,Wood);
+            for(int k=0;k<2;k++)
+            {
+                float x=-7.1f+k*6.1f;
+                s.Box(x,7.84f,.9f,3.12f,.74f,.94f,stone);
+                for(int j=-1;j<=1;j++)
+                    grove.Place(planting,Plant.Agave,new Vector3(x+j,8.18f,.9f),1.1f);
+            }
+        }
+
+        void WaterfrontHouse(string stone)
+        {
+            const string shutter="24635F", cedar="884634";
+            for(int f=0;f<3;f++)
+            {
+                float w=f==2?6.8f:15, y=.28f+3.55f*f;
+                s.Box(0,y+1.7f,7,2*w,3.4f,10.75f,stone,true);
+                s.Box(0,y+3.45f,7,2*w+.82f,.32f,11.55f,cedar);
+                s.Box(0,y+3.28f,7,2*w+.49f,.13f,11.03f,Ivory);
+                int bays=f==2?1:3;
+                for(int j=-bays;j<=bays;j++)
+                {
+                    float x=j*4.23f;
+                    if(j!=0 || f!=0)
+                    {
+                        bool projecting=f>0 && (f==2?j==0:Mathf.Abs(j)==2);
+                        float z=projecting?-.16f:1.59f;
+                        if(projecting)
+                        {
+                            s.Box(x,y+1.69f,.79f,4.02f,3.38f,1.9f,stone);
+                            s.Box(x,y,.68f,4.31f,.23f,2.32f,cedar);
+                            s.Box(x,y+3.42f,.68f,4.53f,.25f,2.69f,cedar);
+                            for(int sign=-1;sign<=1;sign+=2)
+                            {
+                                float a=x+sign*1.64f;
+                                s.Rod(new Vector3(a,y-.92f,1.63f),new Vector3(a,y,-.23f),.125f,cedar,6);
+                                s.Box(x+sign*2.02f,y+1.76f,.69f,.09f,2.3f,1.31f,Glass,false,Gloss);
+                            }
+                        }
+                        ManorWindow(x,y,z,shutter);
+                    }
+                    s.Box(x,y+1.73f,12.41f,2.23f,2.34f,.19f,Glass,false,Gloss);
+                    s.Box(x,y+1.73f,12.53f,.11f,2.4f,.08f,Ivory);
+                    s.Box(x,y+2.26f,12.54f,2.29f,.09f,.1f,Ivory);
+                }
+                for(int side=-1;side<=1;side+=2)
+                for(int k=-1;k<=1;k++)
+                {
+                    if(f==2) continue;
+                    float z=7+3.42f*k;
+                    s.Box(w*side,y+1.74f,z,.15f,2.34f,2.24f,Glass,false,Gloss);
+                    s.Box((w+.09f)*side,y+1.74f,z,.15f,2.39f,.12f,Ivory);
+                    s.Box((w+.09f)*side,y+2.26f,z,.15f,.09f,2.33f,Ivory);
+                    s.Box((w+.13f)*side,y+.51f,z,.36f,.15f,2.61f,cedar);
+                }
+                if(f==0) continue;
+                // Overlapping courses of terracotta narrow towards a ridge.
+                int rows=f==1?12:20;
+                for(int j=0;j<rows;j++)
+                {
+                    string tile=j%3==1?"B75540":"C46547";
+                    float roofY=y+3.67f+j*.123f, depth=12.57f-j*.62f;
+                    if(f==2)
+                        s.Box(0,roofY,7,2*w+1.64f-j*.62f,.158f,depth,tile);
+                    else
+                    {
+                        // The inner edges meet the upper storey below its side windows.
+                        for(int side=-1;side<=1;side+=2)
+                            s.Box(side*(11.26f-j*.155f),roofY,7,9.12f-j*.31f,.158f,depth,tile);
+                    }
+                }
+                if(f==1) continue;
+                s.Box(0,y+6.1f,7,3.57f,.23f,.65f,cedar);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    s.Box(side*5.1f,12.05f,9.45f,.98f,2.71f,.93f,stone);
+                    s.Box(side*5.1f,13.42f,9.45f,1.28f,.24f,1.26f,cedar);
+                }
+            }
+        }
+
+        void ManorWindow(float x,float y,float z,string shutter)
+        {
+            s.Box(x,y+1.74f,z-.05f,2.49f,2.49f,.17f,DarkWood);
+            s.Box(x,y+1.74f,z-.15f,2.28f,2.31f,.08f,Glass,false,Gloss);
+            s.Box(x,y+2.18f,z-.22f,2.32f,.085f,.09f,Ivory);
+            s.Box(x,y+.46f,z-.14f,3.02f,.14f,.46f,Ivory);
+            for(int side=-1;side<=1;side+=2)
+            {
+                s.Box(x+side*.39f,y+1.74f,z-.22f,.08f,2.37f,.09f,Ivory);
+                float a=x+side*1.56f;
+                s.Box(a,y+1.74f,z-.11f,.54f,2.44f,.22f,shutter);
+                for(int k=0;k<7;k++) s.Box(a,y+.82f+k*.3f,z-.23f,.43f,.065f,.08f,"42867B");
+            }
         }
 
         void Market(bool open)
@@ -89,11 +213,36 @@ namespace Kiyi
                     s.Box(p.x+side*2.96f,.1f,p.z,.11f,.03f,7,c);
                     s.Box(p.x+side*3.1f,1.9f,p.z+3,.18f,3.8f,.18f,Steel,true);
                 }
-                s.Box(p.x,3.89f,p.z,7.5f,.2f,7.67f,White);
-                s.Box(p.x,3.65f,p.z-3.77f,7.55f,.65f,.2f,Ink);
-                s.Box(p.x,3.94f,p.z-3.92f,7.58f,.085f,.14f,c,false,Lit);
-                s.Sign("PERON   0"+(j+1),p.x,3.58f,p.z-3.9f,.26f,White);
-                for(int k=0;k<6;k++) s.Box(p.x-3.42f+k*1.27f,4.02f,p.z,.63f,.04f,7.64f,c);
+                // Matching arches frame the two ends of each striped canopy.
+                for(int k=0;k<17;k++)
+                {
+                    float u=(k-8)/8f;
+                    float roof=4.04f+1.12f*(1-u*u);
+                    s.Box(p.x+u*3.6f,roof,p.z,.451f,.32f,7.7f,k%2==0?c:Ivory);
+                }
+                for(int side=-1;side<=1;side+=2)
+                {
+                    float z=p.z+side*3.86f;
+                    s.Box(p.x,3.8f,z,7.76f,.56f,.21f,Ink);
+                    s.Box(p.x,3.54f,z,7.78f,.07f,.24f,c,false,Lit);
+                    s.Sign("PERON   0"+(j+1),p.x,3.83f,z+side*.13f,.27f,White,4,side<0?0:180);
+                    Vector3 prev=new Vector3(p.x-3.83f,4.01f,z);
+                    for(int k=1;k<=16;k++)
+                    {
+                        float u=(k-8)/8f;
+                        var next=new Vector3(p.x+3.83f*u,4.01f+1.12f*(1-u*u),z);
+                        s.Rod(prev,next,.11f,Ink,6);
+                        if(k%2==0 && k<16)
+                            s.Box(next.x,(next.y+4)*.5f,z,.077f,next.y-4,.1f,Steel);
+                        prev=next;
+                    }
+                    float x=p.x+side*3.1f;
+                    s.Box(x,3.93f,p.z,.17f,.28f,7.83f,Ink);
+                    s.Rod(new Vector3(x,2.62f,p.z+3),new Vector3(x,3.87f,p.z-.76f),.086f,Steel,6);
+                    s.Box(x,3.77f,p.z,.1f,.065f,5.3f,Ivory,false,Glow);
+                    s.Box(x,.52f,p.z+3,.32f,.96f,.32f,Ink);
+                    s.Box(x,.86f,p.z+3,.34f,.14f,.34f,c,false,Lit);
+                }
             }
             if(!open)
             {
@@ -111,6 +260,16 @@ namespace Kiyi
             {
                 for(int j=0;j<14;j++)
                     s.Box(10*side,.47f,-15+2*j,.71f,.93f,1.99f,j%2==0?Ivory:Sun,true);
+                // Cantilevered shade over the stepped grandstands.
+                s.Box(14*side,5.84f,5.3f,7.77f,.24f,11.37f,Graphite);
+                s.Box(14*side,5.8f,-.4f,7.8f,.5f,.18f,Sun);
+                for(int k=0;k<3;k++)
+                {
+                    float z=.21f+k*5.1f;
+                    s.Box(17.21f*side,2.92f,z,.22f,5.8f,.22f,Steel);
+                    s.Rod(new Vector3(17.21f*side,4.24f,z),new Vector3(13*side,5.78f,z),.12f,Steel,6);
+                    s.Box(14*side,5.67f,z,6.5f,.08f,.19f,Ivory,false,Glow);
+                }
                 s.Box(9*side,3,-5,.46f,6,.52f,Graphite,true);
                 for(int j=0;j<5;j++)
                     s.Box(14*side,.68f+j*.53f,1+j*2.16f,7,.69f,2.1f,j%2==0?Ink:Steel);

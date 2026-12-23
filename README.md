@@ -60,6 +60,8 @@ Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\K
 ## Geliştirme
 
 - [Ofis koltuğu ve kanepe](docs/modeller/Kiyi-Koltuk.blend) ile [yıkama ve servis ekipmanları](docs/modeller/Kiyi-Servis.blend) Blender 5.3 modelleridir. Üretim betikleri `Tools/Models/seating.py` ve `Tools/Models/workshops.py` altında. Her birini ayrı bir Blender arka plan oturumunda `--factory-startup -P` ile çalıştır.
+- [Kıyı yol tabelası](docs/modeller/Kiyi-Tabela.blend) için Blender arka planında `blender -b -P Tools/Models/pylon.py` çalıştır. Oyun çift taraflı emaye gövdeyi `Pylon.bytes` dosyasından okur. Mülkün durumunu ve rengini çalışma sırasında ekler.
+- Windows geliştirme derlemesini `Kiyi.exe -kiyi-tour -screen-fullscreen 0 -logFile tur.log` ile açarak otomatik oyun turunu çalıştırabilirsin. Ayrı bir geçici kayıt kullanır. Görüntü klasörü logdaki ilk `TOUR` satırındadır. Başarılı tur `TOUR PASS` yazar ve kapanır. Mülklerin satın alma kontrolü için kayıt doğrulamasından sonra yalnızca test kasasına bakiye eklenir.
 - Windows simgesi ve masaüstü resmi için özgün vektör kaynakları `Tools/Art` içinde. PNG dosyaları resvg-py ile oluşturuldu.
 
 - [Önce ve sonra](docs/karsilastirma.html) sayfasını yerel tarayıcıda aç. Ana menü, ilanlar, cepheler ve otomobillerdeki değişiklikleri kaydırarak karşılaştır. Sayfa yanındaki `gorseller` klasörünü kullanır.

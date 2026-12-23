@@ -60,7 +60,34 @@ namespace Kiyi
 
         float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
 
-        public void Tick(float dt, Vector3 player, bool driving, bool night, bool race)
+        DisplayCar vehicle;
+
+        static void AddBody(GameObject root,float width,float length)
+        {
+            root.layer=8;
+            var box=root.AddComponent<BoxCollider>();
+            box.center=Vector3.up*.75f;
+            box.size=new Vector3(width,1.3f,length);
+        }
+
+        // Each actor yields before advancing into the player's oriented footprint.
+        // The opposite direction is handled by Roll/Walk against the same actor layer.
+        bool Occupied(Vector3 p,Vector3 forward,float width,float length)
+        {
+            var delta=player-p;
+            if(delta.sqrMagnitude>64) return false;
+            Vector3 heading=driving?vehicle.Transform.forward:Vector3.forward;
+            Vector3 side=Right(forward), across=Right(heading);
+            float w=driving?vehicle.model.Width*.47f:.315f;
+            float l=driving?vehicle.model.Length*.5f:.315f;
+            float c=Mathf.Abs(Vector3.Dot(forward,heading)), s=Mathf.Abs(Vector3.Dot(side,heading));
+            return Mathf.Abs(Vector3.Dot(delta,forward))<length+l*c+w*s &&
+                   Mathf.Abs(Vector3.Dot(delta,side))<width+w*c+l*s &&
+                   Mathf.Abs(Vector3.Dot(delta,heading))<l+length*c+width*s &&
+                   Mathf.Abs(Vector3.Dot(delta,across))<w+width*c+length*s;
+        }
+
+        public void Tick(float dt, Vector3 player, DisplayCar driven, bool night, bool race)
         {
             if (dt <= 0) return;
             player.y = 0;
@@ -69,7 +96,8 @@ namespace Kiyi
             velocity = arrived ? Vector3.zero : Vector3.Lerp(velocity, Vector3.ClampMagnitude(delta / dt, 53), 9 * dt);
             if (!camera && arrived) camera = Camera.main;
             this.player = player;
-            this.driving = driving;
+            vehicle = driven;
+            driving = driven != null;
             dt = Mathf.Min(dt, .12f);
             age += dt;
 
@@ -80,6 +108,7 @@ namespace Kiyi
                 {
                     int i = driversBuilt++;
                     var view = VehicleArt.Create(world, Models[i], Paint[i], 0, 707 + i * 19);
+                    AddBody(view.gameObject,view.Width*.94f,view.Length);
                     view.SetDirt(Range(.025f, .36f));
                     view.gameObject.SetActive(false);
                     drivers[i] = new Driver { view = view, root = view.transform, cruise = Range(8.35f, 11.45f) };
@@ -89,6 +118,7 @@ namespace Kiyi
                     int i = walkersBuilt++;
                     var view = CitizenArt.Create(world, 35109 + 7919 * i, (i % 4 == 0 || i % 4 == 3));
                     view.gameObject.SetActive(false);
+                    AddBody(view.gameObject,.48f,.48f);
                     walkers[i] = new Walker { view = view, root = view.transform, cruise = Range(1.03f, 1.53f) };
                 }
                 createIn = .029f;
@@ -285,15 +315,6 @@ namespace Kiyi
             float shoulder = 0;
             if (local.sqrMagnitude < 44 * 44)
             {
-                // If a player deliberately drives through an already stopped vehicle,
-                // remove that ambient vehicle before the meshes intersect.
-                if (Mathf.Abs(aheadOfCar) < (driving ? 4.64f : 2.37f) &&
-                    Mathf.Abs(alongside) < (driving ? 1.98f : 1.12f))
-                {
-                    Retire(car);
-                    return;
-                }
-
                 float relative = Vector3.Dot(velocity, f);
                 bool closing = driving && relative < -2.2f && aheadOfCar > -5;
                 bool overtaking = driving && relative > car.speed + 1 && aheadOfCar < 2;
@@ -338,6 +359,18 @@ namespace Kiyi
 
             float prior = car.lateral;
             car.lateral = Mathf.MoveTowards(prior, Mathf.Max(0, shoulder), dt * (shoulder > prior ? 2.27f : 1.64f));
+            if (local.sqrMagnitude < 64)
+            {
+                var next = Road(car.node,car.incoming,car.turn,car.distance+movement,out var facing);
+                next += Right(facing)*car.lateral;
+                if (Occupied(next,facing,car.view.Width*.47f,car.view.Length*.5f))
+                {
+                    car.lateral=prior;
+                    car.speed=0;
+                    car.view.Drive(0,0,true,night,dt);
+                    return;
+                }
+            }
             car.distance += movement;
             float length = Length(car.turn);
             if (car.distance >= length)
@@ -406,11 +439,6 @@ namespace Kiyi
         {
             var local = player - person.position;
             float range = local.sqrMagnitude;
-            if (driving && range < 2.14f * 2.14f)
-            {
-                Retire(person);
-                return;
-            }
             if ((person.untilRest -= dt) < 0)
             {
                 person.pause = Range(1.3f, 4.18f);
@@ -442,9 +470,16 @@ namespace Kiyi
                     goal = Mathf.Min(goal, Mathf.Max(0, (delta.magnitude - 1.19f) * 1.21f));
             }
             person.speed = Mathf.MoveTowards(person.speed, goal, 2.86f * dt);
-            person.distance += person.speed * person.direction * dt;
-            person.position = Footpath(person.centre, person.direction, person.distance, out person.forward);
-            person.position += Right(person.forward) * person.sideStep;
+            float distance=person.distance + person.speed * person.direction * dt;
+            var position=Footpath(person.centre,person.direction,distance,out var facing);
+            position+=Right(facing)*person.sideStep;
+            if(Occupied(position,facing,.24f,.24f)) person.speed=0;
+            else
+            {
+                person.distance=distance;
+                person.position=position;
+                person.forward=facing;
+            }
             bool visible = range < 93 * 93;
             if (person.root.gameObject.activeSelf != visible) person.root.gameObject.SetActive(visible);
             if (!visible) return;

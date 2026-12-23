@@ -352,7 +352,7 @@ namespace Kiyi
                 Sites.Tick(dt);
                 birds.Tick(dt);
                 if(!IsTitle) Actors.Tick(dt,View.transform.position,-1,Sun.IsNight,driving?.car.id??0);
-                traffic.Tick(dt,IsTitle?TownMap.Centre(Game.activeShop):Position,Driving,Sun.IsNight,race!=null);
+                traffic.Tick(dt,IsTitle?TownMap.Centre(Game.activeShop):Position,driving,Sun.IsNight,race!=null);
             }
             sound.Tick(IsTitle,!moving,Driving,speed,Mathf.Abs(keys.move.y),driving?.car.model??0,Sun.IsNight,dt);
             effects.Tick(driving?.Transform,speed,steer,keys.brake,moving?dt:0);
