@@ -89,9 +89,13 @@ namespace Kiyi
         {
             bool sell=b!=null;
             bool needs=sell&&b.wantsReport&&!c.certified;
-            ui.Fill(p,23,20,6,48,Palette.Sun,1,0,5);
-            ui.Txt(p,sell?b.Name:c.Owner,47,12,291,39,29,White,Tall);
-            ui.Txt(p,sell?"Alıcı":"Satıcı",48,46,200,26,17,Muted);
+            string name=sell?b.Name:c.Owner;
+            int split=name.LastIndexOf(' ');
+            string initials=name.Substring(0,1)+(split>0&&split<name.Length-1?name.Substring(split+1,1):"");
+            ui.Fill(p,22,18,52,52,sell?Aqua:Warm,1,26);
+            ui.Txt(p,initials,22,18,52,52,23,Night,Bold,MiddleCenter);
+            ui.Txt(p,name,88,10,250,39,29,White,Tall);
+            ui.Txt(p,sell?"Alıcı":"Satıcı",89,45,200,26,17,Muted);
             ui.Txt(p,sell?"Kalan hak   "+(3-b.attempts)+"/3":"Stok   "+Game.cars.Count+"/"+Game.Capacity,
                 347,24,151,38,17,sell&&b.attempts==2?Warm:Aqua,Bold,MiddleRight);
 
@@ -100,14 +104,13 @@ namespace Kiyi
                 b.interest==Interest.Discount?"Araç hoşuma gitti. Fiyatta biraz indirim yapabilir misiniz?":
                 b.wantsReport?"Raporu gördüm. Fiyatta anlaşırsak aracı alırım.":"Bugün alabilirim. Bu fiyata el sıkışalım mı?";
             bool response=!string.IsNullOrWhiteSpace(reply);
-            ui.Fill(p,22,84,476,76,"F5EFDE",1,2);
-            ui.Txt(p,response?reply:"“"+line+"”",40,85,441,74,18,response?"93341D":Night,Body,MiddleLeft,true);
+            ui.Fill(p,41,80,14,14,Graphite).rectTransform.localRotation=Quaternion.Euler(0,0,45);
+            ui.Fill(p,22,86,476,74,Graphite,1,10);
+            ui.Txt(p,response?reply:line,40,86,441,74,18,response?Warm:White,Body,MiddleLeft,true);
             int original=sell?b.cash:c.ask;
             ui.Txt(p,sell?"Alıcının teklifi":"Satıcının fiyatı",22,170,219,37,19,Muted);
             ui.Txt(p,Money(original),247,167,251,43,25,White,Bold,MiddleRight);
             ui.Rule(p,22,217,476);
-            TradePrice(p,c,original,sell?"Satış fiyatın":"Alış teklifin");
-
             ui.Btn(p,sell?"Müşteriyi gönder":"Vazgeç",22,501,195,54,()=>
             {
                 if(!sell) {Back();return;}
@@ -116,10 +119,10 @@ namespace Kiyi
             },Graphite,White,null,18);
             if(needs)
                 ui.Btn(p,"Belge al  •  "+Money(ReportFee),229,501,269,54,()=>TradeCertify(c,b),Warm,Night,Symbol.Doc,18);
-            else if(sell)
-                ui.Btn(p,"Teklif et ve sat",229,501,269,54,()=>TradeSell(c,b,false),Gold,Night,Symbol.Sell);
-            else
+            var submit=needs?null:sell?
+                ui.Btn(p,"Teklif et ve sat",229,501,269,54,()=>TradeSell(c,b,false),Gold,Night,Symbol.Sell):
                 ui.Btn(p,"Teklif et ve al",229,501,269,54,()=>TradeBuy(c),Gold,Night,Symbol.Key);
+            TradePrice(p,c,original,sell?"Satış fiyatın":"Alış teklifin",submit);
         }
 
         void TradeListing(RectTransform p,Car c)
@@ -143,46 +146,76 @@ namespace Kiyi
                 ui.Btn(p,"Geri dön",22,501,476,54,Back,Graphite,White,Symbol.Back);
                 return;
             }
-            TradePrice(p,c,c.ask,"İlan fiyatın");
             if(c.listed) ui.Btn(p,"İlanı kaldır",22,501,182,54,()=>TradePublish(c,false),Graphite,White,Symbol.Close,18);
-            ui.Btn(p,c.listed?"Fiyatı güncelle":"İlanı yayınla",c.listed?216:22,501,c.listed?282:476,54,()=>
+            var publish=ui.Btn(p,c.listed?"Fiyatı güncelle":"İlanı yayınla",c.listed?216:22,501,c.listed?282:476,54,()=>
                 TradePublish(c,true),Aqua,Night,Symbol.Monitor);
+            TradePrice(p,c,c.ask,"İlan fiyatın",publish);
         }
 
-        void TradePrice(RectTransform p,Car c,int original,string label)
+        void TradePrice(RectTransform p,Car c,int original,string label,UnityEngine.UI.Button submit)
         {
             bool buy=ScreenMode==Page.Buy;
             bool listing=ScreenMode==Page.Car;
-            int minimum=listing?c.Value/2:100;
+            int minimum=listing?(c.Value+1)/2:100;
             int maximum=buy?c.ask:listing?2*c.Value:int.MaxValue-100000;
-            ui.Txt(p,label,22,228,285,34,19,Gold,Bold);
+            ui.Txt(p,label,22,227,188,34,19,Gold,Bold);
+            var hint=ui.Txt(p,"",211,227,287,34,17,Muted,Body,MiddleRight);
+            var face=ui.Fill(p,96,271,328,62,Graphite,1,5);
+            PriceEntry entry=null;
+            preferredFocus=ui.Click(face,()=>entry.SelectAmount(),label);
+            entry=face.gameObject.AddComponent<PriceEntry>();
+            var amount=ui.Txt(face.transform,"",12,0,304,62,43,Ivory,Tall,MiddleCenter);
 
-            var amount=ui.Txt(p,"",22,266,476,61,39,Ivory,Tall,MiddleCenter);
-            ui.Fill(p,22,438,476,46,Graphite,.5f,6);
-            ui.Txt(p,buy?"Kalan bakiye":listing?"Beklenen kâr":"Satış kârı",36,438,207,46,18,Muted);
-            var net=ui.Txt(p,"",249,438,235,46,20,Aqua,Bold,MiddleRight);
-            void SetPrice(int value)
+            int step=1000;
+            long draft=price;
+            void Adjust(int direction)
             {
-                price=Mathf.Clamp(value,minimum,maximum);
-                amount.text=Money(price);
-                amount.fontSize=46;
-                Kit.Fit(amount);
+                long next=draft+direction*step;
+                entry.Set((int)Math.Max(minimum,Math.Min(maximum,next)));
+            }
+            ui.Mini(p,Symbol.Minus,22,271,62,()=>Adjust(-1),Glass);
+            ui.Mini(p,Symbol.Plus,436,271,62,()=>Adjust(1),Glass);
+            ui.Txt(p,"Adım",22,347,58,39,17,Muted);
+            var selector=ui.Fill(p,81,347,174,39,Graphite,1,4);
+            var stepLabel=ui.Txt(selector.transform,Money(step),10,0,122,39,17,White,Bold,MiddleCenter);
+            ui.Icon(selector.transform,Symbol.Arrow,140,10,19,Aqua);
+            ui.Click(selector,()=>
+            {
+                step=step==100000?100:step*10;
+                stepLabel.text=Money(step);
+            },"Adımı değiştir");
+            ui.Btn(p,"Sıfırla",362,347,136,39,()=>entry.Set(Mathf.Clamp(original,minimum,maximum)),Graphite,White,Symbol.Back,17);
+            ui.Rule(p,22,403,476);
+            ui.Txt(p,"Piyasaya göre",22,411,208,32,17,Muted);
+            var delta=ui.Txt(p,"",232,411,266,32,18,White,Bold,MiddleRight);
+            var outcome=ui.Txt(p,"",22,444,214,40,19,White,Bold);
+            var net=ui.Txt(p,"",236,444,262,40,23,Aqua,Bold,MiddleRight);
+            entry.Changed=value=>
+            {
+                draft=value??0;
+                bool valid=value>=minimum && value<=maximum;
+                if(submit) submit.interactable=valid;
+                hint.text=!value.HasValue?"Tutar gir":value<minimum?"En az "+Money(minimum):
+                    value>maximum?"En fazla "+Money(maximum):"Klavyeden tutar yaz";
+                hint.color=Hex(valid?Muted:Warm);
+                HudText(amount,value.HasValue?Money(value.Value):"—",43);
+                amount.color=Hex(valid?Ivory:Warm);
+                if(!valid)
+                {
+                    delta.text=net.text="—";
+                    outcome.text=buy?"Kalan bakiye":"Beklenen kâr";
+                    return;
+                }
+                price=(int)value.Value;
+                int spread=price-c.Value;
+                HudText(delta,spread==0?"Piyasa fiyatı":Money(Math.Abs(spread))+(spread<0?" altında":" üstünde"),18);
                 long difference=buy?Game.cash-price:price-c.cost;
-                net.text=(!buy&&difference>0?"+":"")+Money(difference);
+                outcome.text=buy?(difference<0?"Eksik bakiye":"Kalan bakiye"):
+                    difference<0?"Zarar":listing?"Beklenen kâr":"Satış kârı";
+                HudText(net,(!buy&&difference>0?"+":"")+Money(difference),23);
                 net.color=Hex(difference<0?Palette.Sun:Aqua);
-                net.fontSize=20;
-                Kit.Fit(net);
-            }
-            int x=22;
-            foreach(int delta in new[]{100,1000,10000,100000})
-            {
-                string v=delta.ToString("N0",Business.Tr);
-                ui.Btn(p,"+ "+v,x,333,113,40,()=>SetPrice(price+delta),Glass,White,null,17);
-                ui.Btn(p,"− "+v,x,381,113,40,()=>SetPrice(price-delta),Graphite,White,null,17);
-                x+=121;
-            }
-            SetPrice(price);
-            ui.Btn(p,"Sıfırla",386,229,112,33,()=>SetPrice(original),Graphite,White,Symbol.Back,16);
+            };
+            entry.Set(Mathf.Clamp(price,minimum,maximum));
         }
 
         void TradePublish(Car c,bool publish)

@@ -94,6 +94,18 @@ namespace Kiyi
             if(solid) Collider(o,new Vector3(w,h,d),angle);
         }
 
+        public void Dome(Vector3 origin,Vector3 size,string color)
+        {
+            Vector3 Point(int slice,int row)
+            {
+                float a=slice*Mathf.PI/10,b=row*Mathf.PI/14;
+                return origin+Vector3.Scale(size,new Vector3(Mathf.Cos(a)*Mathf.Cos(b),Mathf.Sin(b),Mathf.Sin(a)*Mathf.Cos(b)));
+            }
+            for(int i=0;i<20;i++)
+            for(int j=0;j<7;j++)
+                surfaces[Gloss].Quad(Point(i,j),Point(i,j+1),Point(i+1,j+1),Point(i+1,j),Tint(color));
+        }
+
         public void Collider(Vector3 pos,Vector3 size,float angle=0)
         {
             if(angle==0)

@@ -25,9 +25,10 @@ namespace Kiyi
             if(!atComputer && !stock && !market) { Show(Page.Walk);return; }
 
             var p=Modal(content,market?"Oto pazarı":atComputer?TownMap.Places[Game.activeShop]:"Araçlarım",
-                market?"CUMARTESİ":atComputer?"OFİS BİLGİSAYARI":"HIZLI ERİŞİM");
+                market?"CUMARTESİ":atComputer?"KIYI  /  MASAÜSTÜ":"HIZLI ERİŞİM");
             if(atComputer)
             {
+                ui.Btn(p,"Masaüstü",911,22,177,44,Back,Graphite,White,Symbol.Monitor,18);
                 ui.Fill(p,32,96,1120,50,"0A1C2B");
                 void Tab(Page page,string label,int x,int width)
                 {
@@ -170,17 +171,22 @@ namespace Kiyi
             ui.Btn(summary,worked?"Bugünkü iş tamamlandı":"Teslimata çık",24,431,332,55,
                 worked?null:OfficeWork,worked?Graphite:Aqua,Ink,Symbol.Key,18);
 
-            var log=ui.Fill(p,396,0,724,512,Night,.83f,9).rectTransform;
-            ui.Heading(log,"Hesap hareketleri",20,12,670,30);
+            var log=ui.Fill(p,396,0,724,512,"F6EFDE").rectTransform;
+            ui.Fill(log,0,448,724,64,Ink);
+            ui.Fill(log,52,0,1,448,"C25345",.38f);
+            ui.Txt(log,"Hesap hareketleri",72,4,490,50,31,Night,Tall);
+            ui.Txt(log,Game.day+". gün",528,12,165,34,18,"8A4433",Bold,MiddleRight);
+            for(int i=0;i<9;i++)ui.Fill(log,14,58+48*i,696,1,"315771",.23f);
+            for(int i=0;i<8;i++)ui.Fill(log,18,75+48*i,14,14,Ink,.86f,7);
             int pages=Mathf.Max(1,(Game.ledger.Count+7)/8);
             browse=Mathf.Clamp(browse,0,pages-1);
             if(Game.ledger.Count==0)
-                ui.Txt(log,"Henüz bir işlem yok.",20,198,684,56,20,Muted,Body,MiddleCenter);
+                ui.Txt(log,"İlk işlem burada görünecek.",64,155,628,46,20,Graphite,Body,MiddleCenter);
             for(int i=0;i<8 && browse*8+i<Game.ledger.Count;i++)
             {
                 int y=60+48*i;
-                ui.Rule(log,20,y,684);
-                ui.Txt(log,Game.ledger[browse*8+i],22,y,680,48,17,White);
+
+                ui.Txt(log,Game.ledger[browse*8+i],72,y,625,46,18,Night);
             }
             OfficePager(log,520,455,pages);
         }
@@ -201,12 +207,16 @@ namespace Kiyi
         void OfficeDay(RectTransform p)
         {
             int saturday=7-(Game.day+5)%7;
-            var calendar=ui.Fill(p,0,0,398,512,Night,.93f,10).rectTransform;
-            ui.Icon(calendar,Symbol.Clock,25,24,28,Aqua);
-            ui.Txt(calendar,"GÜN "+Game.day,65,20,304,38,18,Aqua,Bold);
-            ui.Heading(calendar,Game.Weekday,24,70,350,48);
-            ui.Txt(calendar,Game.Clock,24,131,350,96,77,White,Tall);
-            ui.Rule(calendar,24,252,350);
+            var calendar=ui.Fill(p,0,0,398,512,Night).rectTransform;
+            ui.Fill(calendar,0,8,398,235,"FFF0CC");
+            ui.Fill(calendar,0,8,398,55,"BF492F");
+            for(int i=0;i<9;i++)
+                ui.Fill(calendar,29+41*i,0,9,25,"C7D1D4",1,4);
+            ui.Txt(calendar,Game.day+". gün",22,19,351,40,21,White,Bold,MiddleCenter);
+            ui.Txt(calendar,Game.Weekday,18,64,362,72,46,Ink,Tall,MiddleCenter);
+            ui.Txt(calendar,Game.Clock,20,124,358,100,83,Night,Sport,MiddleCenter);
+            for(int j=0;j<7;j++)
+                ui.Fill(calendar,28+49*j,227,43,6,j==(Game.day-1)%7?"BF492F":"BBAD98");
             ui.Txt(calendar,"Galeri",24,272,350,35,21,White,Bold);
             ui.Txt(calendar,"Her gün   •   08.00 – 21.00",24,310,350,32,18,Muted);
             ui.Txt(calendar,"Oto pazarı",24,361,350,35,21,White,Bold);
@@ -217,9 +227,9 @@ namespace Kiyi
             {
                 int total=Game.minutes+minutes, day=Game.day+total/1440, m=total%1440;
                 string when="Gün "+day+"   •   "+Days[(day-1)%7]+"   •   "+(m/60).ToString("00")+":"+(m%60).ToString("00");
-                ui.Fill(p,416,y,704,139,Night,.88f,9);
-                ui.Icon(p,icon,440,y+49,40,Aqua);
-                ui.Txt(p,title,504,y+28,396,44,22,White,Bold);
+                ui.Rule(p,442,y+137,667);
+                ui.Icon(p,icon,440,y+49,40,Gold);
+                ui.Txt(p,title,504,y+28,396,44,29,White,Tall);
                 ui.Txt(p,when,504,y+73,396,35,18,Muted);
                 ui.Btn(p,"İlerle",923,y+42,173,54,()=>
                 {

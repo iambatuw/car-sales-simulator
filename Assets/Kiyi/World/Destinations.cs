@@ -105,6 +105,7 @@ namespace Kiyi
         void Workshop(bool wash,Transform root)
         {
             string c=wash?Aqua:Sun;
+            WorkshopProps(root,wash);
             Gardens();
             Pavement(38,0,37,Road,0);
             Pylon(-16,-14,wash?"KÖPÜK":"PİSTON",wash?"YIKAMA":"SERVİS",c);
@@ -112,7 +113,7 @@ namespace Kiyi
             s.Box(0,5.35f,4,31,.66f,17.9f,Ink,true);
             s.Box(0,5.65f,-4.83f,31.1f,1.43f,.39f,Ink);
             s.Box(0,4.96f,-5.05f,31.2f,.089f,.21f,c,false,Lit);
-            s.Sign(wash?"KÖPÜK    /    OTO YIKAMA":"PİSTON    /    MODİFİYE + SERVİS",0,5.71f,-5.06f,.68f,White,25);
+            s.Sign(wash?"KÖPÜK    /    OTO YIKAMA":"PİSTON    /    MODİFİYE + SERVİS",0,5.69f,-5.08f,.79f,White,20);
             for(int r=-1;r<2;r+=2)
             {
                 s.Box(r*14.75f,2.55f,4,.49f,5.1f,16,Graphite,true);
@@ -133,13 +134,16 @@ namespace Kiyi
                 }
                 s.Box(r*15.05f,5.34f,4,.92f,.26f,17.15f,c,false,Lit);
                 s.Box(r*5.25f,2.55f,4,.49f,5.1f,16,Steel,true);
-                for(int j=-1;j<=1;j++) s.Box(r*5.25f,2.55f,-4.08f,.27f,1.15f,j==0?.14f:.12f,c,false,Lit);
+                s.Box(r*5.25f,2.55f,-4.08f,.27f,4.36f,.14f,c,false,Lit);
+                for(int j=0;j<6;j++)
+                    s.Box(r*(13.21f+j*.383f),5.67f,-5.08f,.185f,1.07f,.157f,j<2?c:Graphite,false,Gloss,27*r);
                 for(int j=0;j<4;j++)
-                {
-                    s.Box(r*(7+j*1.8f),2.26f,1.6f,.72f,4.51f,1.24f,Ink,true);
-                    for(int k=0;k<4;k++)
-                        s.Box(r*(7+j*1.8f),.75f+k,1, .58f,.52f,.15f,j%2==0?c:Sky);
-                }
+                    s.Collider(new Vector3(r*(7+j*1.8f),2.26f,1.6f),new Vector3(.72f,4.51f,1.24f));
+                s.Box(r*10,4.31f,1.65f,8.72f,.67f,1.1f,Ink);
+                s.Box(r*10,3.94f,.85f,8.78f,.07f,.28f,c,false,Lit);
+                s.Box(r*10,4.94f,-1.48f,7.9f,.095f,.18f,White,false,Glow);
+                s.Box(r*10,.061f,1.12f,8.72f,.018f,3.13f,Graphite);
+                s.Box(r*10,.074f,-.42f,8.72f,.017f,.11f,c);
                 s.Box(r*10,4.31f,1,8.8f,.72f,.49f,Graphite);
                 s.Sign(wash?(r<0?"DURULAMA":"KURULAMA"):(r<0?"KAPLAMA":"PERFORMANS"),r*10,4.31f,.73f,.35f,White,7.89f);
                 for(int j=0;j<5;j++)
@@ -151,20 +155,17 @@ namespace Kiyi
                 s.Box(r*3.1f,4.99f,2.9f,.19f,.09f,12,White,false,Glow);
                 if(wash)
                 {
-                    var t=new GameObject("Döner fırça").transform;
-                    t.SetParent(root,false);
-                    t.localPosition=new Vector3(1.99f*r,0,2.42f);
-                    brushes.Add(t);
-                    var b=new Structures(t,palette);
-                    for(int j=0;j<12;j++)
-                    {
-                        float a=j*.5236f;
-                        b.Box(.34f*Mathf.Cos(a),1.67f,.34f*Mathf.Sin(a),.65f,3.2f,.23f,j%2==0?Aqua:Glass,false,0,-30*j);
-                    }
-                    b.Finish();
+                    // Overhead carriage joining the brush shaft to the cross member.
+                    s.Box(1.99f*r,4.19f,2.61f,.65f,.31f,1.14f,Steel);
+                    s.Box(1.99f*r,4.18f,2.01f,.49f,.14f,.071f,White,false,Glow);
                 }
-                else for(int j=0;j<4;j++)
-                    s.Rod(new Vector3(r*6.87f,.08f+j*.34f,-2.36f),new Vector3(r*6.87f,.4f+j*.34f,-2.36f),.61f,Night,16);
+                else
+                {
+                    s.Box(2.65f*r,2.17f,2.53f,.29f,4.15f,.15f,Graphite);
+                    s.Box(2.65f*r,1.24f,2.4f,.47f,.63f,.18f,Ink);
+                    for(int k=0;k<3;k++)
+                        s.Box(2.65f*r,.99f+k*.2f,2.28f,.25f,.067f,.073f,k==2?Aqua:Sun,false,Lit);
+                }
             }
             s.Box(0,4.52f,2.9f,5.9f,.53f,.73f,c);
             s.Box(0,2.54f,11.56f,8,4.69f,.26f,Ink);

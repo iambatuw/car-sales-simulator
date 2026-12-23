@@ -35,6 +35,7 @@ namespace Kiyi
             if(stepMeter>1.79f){stepMeter=0;sound.Play("step");}
             FootCamera();
             PickAction();
+            if(action==ActionPoint.Computer && keys.Hit(Key.Snap) && ClickMonitor())return;
             if(keys.Hit(Key.Use)) Interact();
             else if(keys.Hit(Key.Car)&&closeCar!=null && closeCar.car.source==Source.Stock) EnterCar(closeCar.car.id);
             else if(keys.Hit(Key.Photo)&&closeCar!=null && closeCar.car.source==Source.Stock) StartPhoto(closeCar.car.id);
@@ -78,7 +79,8 @@ namespace Kiyi
                 {
                     best=machine;
                     action=ActionPoint.Computer;
-                    prompt="Ofis bilgisayarını aç";
+                    prompt="Masaüstünü aç";
+                    nearbyKeys=Position.z>TownMap.Desk(shop).z ? "Uygulamaya bak ve sol tıkla" : "Monitör koltuğa dönük";
                 }
                 float closest=99;
                 foreach(var item in Actors.vehicles)
@@ -146,7 +148,7 @@ namespace Kiyi
             if(!OnRoad||race!=null||(Driving&&Mathf.Abs(speed)>2))return;
             switch(action)
             {
-                case ActionPoint.Computer: OpenOffice(Page.Office); break;
+                case ActionPoint.Computer: OpenOffice(Page.Desktop); break;
                 case ActionPoint.Seller: Inspect(focus.car,Page.Walk,false); break;
                 case ActionPoint.Buyer:
                     partner=focus;

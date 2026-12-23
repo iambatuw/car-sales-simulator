@@ -94,8 +94,7 @@ namespace Kiyi
                     s.Box(p.x+1.67f*k,.061f,p.z-2.83f,.44f,.012f,.062f,White);
                     s.Box(p.x+1.87f*k,.062f,p.z-2.63f,.105f,.012f,.44f,accent);
                 }
-                s.Box(p.x,.134f,p.z+2.73f,1.84f,.17f,.17f,Ink);
-                s.Box(p.x,.235f,p.z+2.73f,1.2f,.04f,.18f,accent);
+                WheelStop(p.x,p.z+2.73f);
             }
             if(open)
             {
@@ -105,10 +104,32 @@ namespace Kiyi
                 s.Sign("ARAÇ ALIM",-17.85f,2.6f,12.27f,.31f,Aqua,2.9f);
             }
             GalleryPrints(plots[i],half,back);
-            Office(back,half,h,accent);
+            Office(back,half,h,accent,plots[i]);
         }
 
-        void Office(float back,float half,float h,string accent)
+        void WheelStop(float x,float z)
+        {
+            const string rubber="29333B";
+            s.Box(x,.084f,z,1.84f,.058f,.247f,"1D2730");
+            s.Box(x,.134f,z,1.78f,.064f,.21f,rubber);
+            s.Box(x,.181f,z,1.72f,.04f,.156f,"39434B");
+            foreach(int side in new[]{-1,1})
+            {
+                float anchor=x+side*.66f;
+                s.Rod(new(anchor,.2f,z),new(anchor,.204f,z),.054f,Night,12);
+                s.Rod(new(anchor,.205f,z),new(anchor,.214f,z),.028f,Steel,6,-1,Gloss);
+                for(int j=0;j<3;j++)
+                {
+                    float dx=x+side*(.175f+j*.139f);
+                    s.Box(dx,.202f,z,.093f,.006f,.151f,"FFBA34");
+                    s.Box(dx,.138f,z-.107f,.093f,.047f,.008f,"FFAA29");
+                    s.Box(dx,.138f,z+.107f,.093f,.047f,.008f,"FFAA29");
+                }
+                s.Box(x+side*.792f,.137f,z-.108f,.088f,.036f,.009f,Ivory,false,Lit);
+            }
+        }
+
+        void Office(float back,float half,float h,string accent,Transform plot)
         {
             // Brushed brass reveals, timber cornices and a recessed sign surround.
             const string brass="E8B870", walnut="724434";
@@ -139,39 +160,35 @@ namespace Kiyi
             s.Box(x,.55f,z-.808f,2.63f,.045f,.018f,accent,false,Lit);
             s.Box(x,.94f,z,3.53f,.043f,1.51f,brass,false,Gloss);
             s.Box(x,.139f,z,3.38f,.05f,1.37f,brass,false,Gloss);
-            s.Box(x+.12f,1.107f,z-.422f,1.48f,.012f,.53f,"365061");
             s.Box(x,1.04f,z,3.58f,.12f,1.5f,"E3AB72");
-            s.Box(x,1.14f,z+.08f,.6f,.075f,.41f,Steel);
-            s.Box(x,1.43f,z+.12f,.084f,.65f,.12f,Ink);
-            s.Box(x,1.67f,z+.04f,1.47f,.81f,.1f,Night);
-            s.Box(x,1.675f,z-.021f,1.39f,.73f,.025f,Glass,false,Lit);
-            s.Sign("KIYI",x,1.76f,z-.044f,.19f,White,.92f);
-            s.Sign("OTO GALERİ",x,1.53f,z-.044f,.064f,Aqua,.92f);
-            s.Box(x,1.127f,z-.43f,.78f,.045f,.28f,Ink);
-            for(int r=0;r<4;r++) for(int l=0;l<12;l++)
-                s.Box(x-.34f+l*.062f,1.16f,z-.52f+r*.062f,.054f,.02f,.047f,Steel);
-            s.Box(x+.65f,1.13f,z-.44f,.14f,.065f,.21f,White);
+            // The employee sits on the +Z side, looking toward the forecourt.
+            s.Box(x-.13f,1.107f,z+.404f,1.52f,.012f,.55f,"23515A");
+            s.Box(x,1.126f,z-.095f,.51f,.05f,.32f,Steel,false,Gloss);
+            s.Box(x,1.396f,z-.16f,.1f,.53f,.074f,Graphite);
+            s.Box(x,1.621f,z-.103f,1.1f,.42f,.115f,Graphite);
+            s.Box(x,1.657f,z-.043f,1.49f,.878f,.06f,"142537");
+            s.Box(x,1.66f,z-.079f,1.446f,.83f,.018f,"354961");
+            s.Box(x,1.66f,z-.012f,1.444f,.814f,.008f,Night);
+            s.Sign("KIYI",x,1.727f,z-.17f,.097f,Ivory,.52f);
+            for(int k=-12;k<=12;k++)
+                s.Box(x+k*.037f,1.493f,z-.164f,.017f,.047f,.009f,Night);
+            s.Box(x-.644f,1.242f,z-.01f,.04f,.01f,.009f,Aqua,false,Glow);
+            s.Box(x,1.129f,z+.391f,.752f,.033f,.286f,Ink);
+            for(int row=0;row<5;row++)for(int key=0;key<14;key++)
+            {
+                if(row==4 && key>=4 && key<=9)continue;
+                s.Box(x+.338f-key*.052f,1.153f,z+.284f+row*.052f,.046f,.019f,.045f,
+                    row==0 && key==0?Sun:row==0||key==13?Steel:"DBE4E1");
+            }
+            s.Box(x,1.153f,z+.492f,.303f,.019f,.045f,Ivory);
+            var mouse=new Vector3(x-.536f,1.116f,z+.409f);
+            s.Dome(mouse,new Vector3(.068f,.061f,.107f),Ivory);
+            s.Rod(mouse+new Vector3(-.009f,.057f,-.033f),mouse+new Vector3(.009f,.057f,-.033f),.018f,Ink,14);
             for(int j=0;j<5;j++)
                 s.Box(x-1.14f,1.116f+j*.03f,z-.16f,.45f,.03f,.61f,j%2==0?"FFFEF1":Sun,false,0,j*6);
             s.Rod(new Vector3(x+1,1.1f,z),new Vector3(x+1,1.38f,z),.11f,Ivory,12,.13f);
             s.Rod(new Vector3(x+1,1.38f,z),new Vector3(x+1,1.395f,z),.117f,DarkWood,12);
-            s.Box(x,.57f,10.9f,.82f,.14f,.82f,Ink);
-            s.Box(x,1.04f,11.25f,.82f,1.1f,.13f,Ink);
-            s.Rod(new(x,.17f,10.95f),new(x,.56f,10.95f),.068f,Steel,10,-1,Gloss);
-            for(int j=0;j<5;j++)
-            {
-                float angle=j*Mathf.PI*.4f;
-                var end=new Vector3(x+Mathf.Sin(angle)*.48f,.135f,10.95f+Mathf.Cos(angle)*.48f);
-                s.Rod(new(x,.24f,10.95f),end,.043f,Graphite,6);
-                s.Rod(end-Vector3.up*.08f,end,.068f,Ink,8);
-            }
-            for(int j=0;j<4;j++)
-                s.Box(x,.84f+j*.18f,11.165f,.73f,.16f,.095f,Graphite);
-            for(int j=-1;j<=1;j+=2)
-            {
-                s.Box(x+j*.427f,.73f,10.93f,.056f,.37f,.07f,Steel);
-                s.Box(x+j*.427f,.92f,10.93f,.115f,.085f,.56f,Ink);
-            }
+            Seating.Place(plot,palette[Solid],new Vector3(x,.058f,10.95f),new Vector3(4.89f,.089f,11.38f));
             s.Box(0,2.04f,back-.18f,8.45f,3.95f,.22f,Ink);
             Logo(-1.6f,2.37f,back-.42f,1);
             s.Sign("KIYI",.66f,2.4f,back-.34f,.96f,White,2.55f);
@@ -194,28 +211,8 @@ namespace Kiyi
                     s.Box(lounge+k*1.97f,.092f,rz,.228f,.005f,.228f,Ivory,false,Solid,45);
                     s.Box(lounge+k*1.97f,.098f,rz,.146f,.005f,.146f,j%2==0?Sun:Ink,false,Solid,45);
                 }
-                for(int j=-1;j<=1;j+=2)
-                    s.Box(lounge+k*1.47f,.2f,11.38f+j*.43f,.125f,.23f,.125f,walnut);
-                s.Box(lounge+k*1.64f,.78f,11.36f,.24f,.67f,1.16f,"91452F");
-                s.Box(lounge+k*1.64f,1.13f,11.36f,.25f,.07f,1.17f,"DE9264");
             }
-            s.Box(lounge,.42f,11.38f,3.48f,.29f,1.13f,"8B4B36",true);
-            s.Box(lounge,.31f,11.38f,3.52f,.047f,1.14f,brass,false,Gloss);
-            s.Box(lounge,.93f,11.88f,3.48f,1.01f,.33f,walnut);
-            for(int j=-1;j<=1;j++)
-            {
-                float cx=lounge+j*1.017f;
-                s.Box(cx,.676f,11.24f,.992f,.22f,.86f,"D58554");
-                s.Box(cx,.62f,11.24f,.999f,.022f,.874f,"F0AE73");
-                s.Box(cx,1.12f,11.59f,.985f,.66f,.29f,"C4714A");
-                for(int k=-1;k<=1;k+=2)
-                    s.Box(cx+k*.215f,1.19f,11.432f,.044f,.044f,.025f,walnut);
-                if(j!=0)
-                {
-                    s.Box(cx,1.04f,11.26f,.48f,.49f,.225f,j<0?Jade:Ivory,false,Solid,-j*12);
-                    s.Box(cx,1.03f,11.26f,.49f,.079f,.238f,j<0?Ivory:Sun,false,Solid,-j*12);
-                }
-            }
+            s.Collider(new Vector3(lounge,.42f,11.38f),new Vector3(3.48f,.29f,1.13f));
             // Nesting round tables clear the visitor's standing position.
             for(int j=0;j<2;j++)
             {
@@ -232,8 +229,17 @@ namespace Kiyi
             s.Box(5.19f,.7f,9.6f,.33f,.011f,.105f,Ivory,false,Solid,-9);
             s.Rod(new(5.7f,.624f,9.7f),new(5.7f,.81f,9.7f),.074f,Glass,14,.106f);
             s.Rod(new(5.7f,.81f,9.7f),new(5.7f,.816f,9.7f),.09f,walnut,14);
-            s.Box(4.74f,2.8f,back-.49f,3.4f,.79f,.17f,Graphite);
-            s.Sign("ARAÇ ALIM",4.74f,2.8f,back-.59f,.3f,accent,3.07f);
+            // Projected walnut slats end at back-.43. Keep the entire sign in front.
+            s.Box(4.87f,2.66f,back-.525f,3.54f,.88f,.155f,brass,false,Gloss);
+            s.Box(4.87f,2.66f,back-.614f,3.47f,.81f,.04f,"113843");
+            s.Sign("ARAÇ ALIM",4.87f,2.759f,back-.645f,.257f,Ivory,3.06f);
+            s.Sign("DANIŞMA",4.87f,2.447f,back-.645f,.108f,"F5C773",1.52f);
+            for(int k=-1;k<=1;k+=2)
+            {
+                s.Box(4.87f+k*1.05f,2.446f,back-.64f,.61f,.017f,.01f,brass);
+                for(int j=-1;j<=1;j+=2)
+                    s.Rod(new(4.87f+k*1.625f,2.66f+j*.309f,back-.638f),new(4.87f+k*1.625f,2.66f+j*.309f,back-.653f),.022f,brass,8);
+            }
             for(int j=-1;j<=1;j++)
             {
                 float px=2.9f*j;

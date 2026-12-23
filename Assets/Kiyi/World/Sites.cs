@@ -65,6 +65,13 @@ namespace Kiyi
             for(int i=0;i<pennants.Length;i++) pennants[i]?.Wave(breeze);
         }
 
+        System.Action<Transform> drawMonitor;
+        public void BindMonitors(System.Action<Transform> draw)
+        {
+            drawMonitor=draw;
+            for(int i=0;i<3;i++) drawMonitor(plots[i]);
+        }
+
         public void Build(int index,Business game,Decor preview=null)
         {
             if(plots[index])
@@ -83,6 +90,7 @@ namespace Kiyi
             {
                 Showroom(index,game,preview??game.styles[index]);
                 Storefront(index,t);
+                drawMonitor?.Invoke(t);
             }
             else if(index<5) Villa(index,game.Owns(index));
             else if(index==TownMap.Market) Market(game.MarketOpen);

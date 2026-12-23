@@ -8,7 +8,7 @@ namespace Kiyi
     public enum Page
     {
         Title, Walk, Pause, Help, Settings, Map, Office, Stock, Buy, Customer, Car, Report, Photo,
-        Properties, PaintShop, Shop, Service, Race, Stake, Result, LeaveRace, Reset, Ledger, Day, ConfirmSale, Delivery
+        Properties, PaintShop, Shop, Service, Race, Stake, Result, LeaveRace, Reset, Ledger, Day, ConfirmSale, Delivery, Desktop
     }
 
     public sealed partial class KiyiGame
@@ -55,6 +55,7 @@ namespace Kiyi
         {
             keys=new InputBindings();
             ui=new Kit(transform);
+            Sites.BindMonitors(Monitor);
             layer=ui.Group(ui.frame,0,0,ui.W,ui.H,"Sayfalar");
             sound=gameObject.AddComponent<GameAudio>();
             music=PlayerPrefs.GetFloat("Music",.42f);
@@ -230,6 +231,7 @@ namespace Kiyi
             {
                 case Page.Delivery: DeliveryPanel(content);break;
                 case Page.Title: Title(content); break;
+                case Page.Desktop: Desktop(content);break;
                 case Page.Pause: Pause(content); break;
                 case Page.Help: Guide(content); break;
                 case Page.Settings: Settings(content); break;
@@ -299,9 +301,10 @@ namespace Kiyi
                 case Page.Reset: Show(confirmFrom);break;
                 case Page.Report: Show(reportFrom);break;
                 case Page.ConfirmSale: Show(Page.Customer);break;
-                case Page.Stock: Show(atComputer?Page.Office:Page.Walk);break;
+                case Page.Desktop: atComputer=false;Show(Page.Walk);break;
+                case Page.Office: case Page.Stock: Show(atComputer?Page.Desktop:Page.Walk);break;
                 case Page.PaintShop: Show(Page.Shop);break;
-                case Page.Shop: case Page.Ledger: case Page.Day: browse=0;Show(Page.Office);break;
+                case Page.Shop: case Page.Ledger: case Page.Day: browse=0;Show(Page.Desktop);break;
                 case Page.Buy: case Page.Car: case Page.Properties: Show(parentPage);break;
                 case Page.Stake: Show(Page.Race);break;
                 case Page.LeaveRace: Show(Page.Pause);break;

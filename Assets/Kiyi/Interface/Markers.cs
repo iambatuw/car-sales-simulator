@@ -86,7 +86,8 @@ namespace Kiyi
                         Add(point,15,"İndirim",Symbol.Coin,Aqua,active);
                 }
                 bool starter=Game.cars.Count==0;
-                Add(TownMap.Desk(Game.activeShop)+Vector3.up*(2.04f+.10f*Mathf.Sin(atmosphere*3)),starter?27:20,"Bilgisayar",Symbol.Monitor,starter?Gold:White,
+                if(Vector3.Distance(Position,TownMap.Desk(Game.activeShop))>3.85f)
+                    Add(TownMap.Desk(Game.activeShop)+Vector3.up*(2.04f+.10f*Mathf.Sin(atmosphere*3)),starter?27:20,"Bilgisayar",Symbol.Monitor,starter?Gold:White,
                     action==ActionPoint.Computer,25);
                 foreach(var v in Actors.vehicles)
                 {

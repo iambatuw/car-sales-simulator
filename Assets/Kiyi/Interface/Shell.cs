@@ -10,7 +10,14 @@ namespace Kiyi
     {
         RectTransform Modal(RectTransform content,string title,string category,float width=1184,float height=704)
         {
-            ui.Fill(layer,0,0,ui.W,ui.H,"041020",.72f).transform.SetAsFirstSibling();
+            bool workstation=atComputer && ScreenMode is Page.Office or Page.Stock or Page.Ledger or Page.Day or Page.Shop or Page.Buy or Page.Car or Page.Report;
+            if(workstation)
+            {
+                ui.Fill(layer,0,0,ui.W,ui.H,"051525").transform.SetAsFirstSibling();
+                ui.Photo(content,Resources.Load<Texture2D>("Sahil"),0,0,1440,810);
+                ui.Fill(content,0,0,1440,810,"071929",.38f);
+            }
+            else ui.Fill(layer,0,0,ui.W,ui.H,"041020",.72f).transform.SetAsFirstSibling();
             var p=ui.Group(content,(1440-width)/2,(810-height)/2,width,height,title);
             ui.Fill(p,7,10,width,height,"040D16",.4f);
             ui.Fill(p,0,0,width,height,"102435");
@@ -159,7 +166,7 @@ namespace Kiyi
                 ui.Txt(p,title,586,y+10,546,47,27,White,Tall);
                 ui.Txt(p,body,586,y+53,536,66,19,Muted,Body,UpperLeft,true);
             }
-            Tip(0,"İlk aracın","Ofise gir. Bilgisayarda bireysel ilanları aç, ekspertizi incele ve bütçene uygun ilk aracını satın al.");
+            Tip(0,"İlk aracın","E ile masaüstünü aç. Bireysel ilanlardan bir araç seç, raporuna bak ve teklifini rakamlarla yaz.");
             Tip(1,"İlan hazırla","Aracın yanında P tuşuna bas. Fare tekerleğiyle yakınlaş ve çekim yap. Ofis bilgisayarında Stok bölümünden ilanı yayımla.");
             Tip(2,"İlk satışın","Alıcıların gelmesi biraz sürer. Sıranın başındaki kişiyle pazarlık et. Ertesi gün ofise satıcı da gelir. Cumartesi pazarı gez.");
             Tip(3,"Şehri keşfet","Haritada servis, yıkama, evler ve yarışlar seni bekliyor. Ruhsat yarışını kaybedersen veya yarıda bırakırsan aracın rakibe geçer.");

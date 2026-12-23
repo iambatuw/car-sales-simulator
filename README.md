@@ -8,7 +8,7 @@ Kıyıkent'te ikinci el araç alıp sattığın Türkçe, tek oyunculu bir Unity
 
 Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. Unity üzerinden oynamak için projeyi **6000.7.1f1** sürümünde aç, `Assets/Scenes/Kiyikent.unity` sahnesini seçip Play'e bas. Sahne düzenleme sırasında boş görünebilir.
 
-1. İlk gün cuma. Merkez Galeri boş, kasanda 420.000 ₺ var. Ortadaki kapıdan geç, soldaki bilgisayara yaklaş ve **E** ile bireysel ilanları aç. İlk ilan en fazla 360.000 ₺. **Raporu incele** ile durumu kontrol et, ardından teklif ver. İlk aracının teslimatını Esc ile atlayabilirsin.
+1. İlk gün cuma. Merkez Galeri boş, kasanda 420.000 ₺ var. Ortadaki kapıdan geç, soldaki bilgisayara yaklaş ve **E** ile masaüstünü açıp **Bireysel ilanlar** simgesini seç. Koltuk tarafından monitöre bakarken nişangâhı uygulamanın üzerine getirip sol tıklayarak doğrudan açabilirsin. İlk ilan en fazla 360.000 ₺. **Raporu incele** ile durumu kontrol et, ardından teklif ver. İlk aracının teslimatını Esc ile atlayabilirsin.
 2. Araç galeride park halindeyken ilk alıcı, açık saatlerde 30–49 oyun dakikası sonra gelir. Her saniye yaklaşık bir oyun dakikası geçer. Beklerken fotoğraf ve ilan hazırlayabilirsin. Sıranın başındaki alıcıyla **E** üzerinden görüş. Belge istiyorsa ekspertiz al. Üç başarısız pazarlıktan sonra alıcı ayrılır.
 3. Aracın yanında **P** ile fotoğraf moduna gir, fareyle kadrajı ayarla ve sol tuşla çek. Masadaki bilgisayara **E** ile gir. **Stok ve ilanlar** bölümünden fiyat belirleyip aracını yayımla.
 4. Bilgisayardaki bireysel ilanlardan, ilk alışından sonraki sabah 09.00’da ofise gelen satıcıdan veya cumartesi pazarından stok topla. İlanlar oyun içi simülasyondur. Fotoğraflar cihazında kalır.
@@ -25,7 +25,11 @@ Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. U
 
 ## Kontroller
 
-Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekrana dön. Ofis bilgisayarında ilk ilan seçili açılır. Araç incelemesinden geri döndüğünde seçimin korunur.
+Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekrana dön. Masaüstündeki beş uygulama arasında yön tuşları veya fareyle gez. İlanlar açıldığında ilk araç seçilir. Araç incelemesinden geri döndüğünde seçimin korunur.
+
+Teklif veya ilan fiyatını rakamlarla yaz. Backspace son rakamı, Delete tutarı siler. Tutarı yeniden yazmak için üzerine tıkla. Artı ve eksi düğmelerinin adımını alttaki tutardan değiştirebilirsin. Satın almak için **Teklif et ve al** düğmesini kullan.
+
+![Ofis bilgisayarı](docs/gorseller/masaustu.png)
 
 ![Bireysel araç ilanları](docs/gorseller/ilanlar.png)
 
@@ -52,6 +56,9 @@ Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekra
 Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\Kiyikent`. Editör ayrı `KiyikentEditor` klasörünü kullanır. Oyun, ticari işlemlerde ve serbest dolaşım sırasında düzenli kaydeder. Araçlar yeniden açılışta galeriye döner. Bozuk ana kayıt için yedek denenir. Yeni oyun eski kaydı ve fotoğrafları `Arsiv` altına taşır. Arşive dönmek için oyun kapalıyken mevcut klasörünü yedekle, ardından ilgili arşivdeki kayıt ve fotoğraf klasörünü birlikte geri kopyala.
 
 ## Geliştirme
+
+- [Ofis koltuğu ve kanepe](docs/modeller/Kiyi-Koltuk.blend) ile [yıkama ve servis ekipmanları](docs/modeller/Kiyi-Servis.blend) Blender 5.3 modelleridir. Üretim betikleri `Tools/Models/seating.py` ve `Tools/Models/workshops.py` altında. Her birini ayrı bir Blender arka plan oturumunda `--factory-startup -P` ile çalıştır.
+- Windows simgesi ve masaüstü resmi için özgün vektör kaynakları `Tools/Art` içinde. PNG dosyaları resvg-py ile oluşturuldu.
 
 - [Önce ve sonra](docs/karsilastirma.html) sayfasını yerel tarayıcıda aç. Ana menü, ilanlar, cepheler ve otomobillerdeki değişiklikleri kaydırarak karşılaştır. Sayfa yanındaki `gorseller` klasörünü kullanır.
 - [Galeri ve araçlar](docs/modeller/Kiyi-Galeri.blend) Unity’deki tanıtım sahnesinden Blender’a aktarıldı. Katı görünümde renk kaynağı olarak Vertex kullan. Bu dosya düzenlenebilir bir kopyadır. Oyundaki geometri `World`, `Vehicles` ve `Town` altındaki C# kodundan üretilir. Blender’daki değişiklikler kendiliğinden oyuna aktarılmaz.
