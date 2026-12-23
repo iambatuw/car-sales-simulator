@@ -1,0 +1,11 @@
+{
+  "name": "Kiyi.Game",
+  "rootNamespace": "Kiyi",
+  "references": [
+    "Kiyi.Core",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ]
+}
