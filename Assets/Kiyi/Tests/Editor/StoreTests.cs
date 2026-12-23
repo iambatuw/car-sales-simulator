@@ -97,6 +97,43 @@ namespace Kiyi.Tests
             Assert.AreEqual(4,recovered.cars.Count);
         }
 
+        [Test] public void CorruptPrimaryAfterForfeitCannotRestoreTheLostCar()
+        {
+            var g=Business.Showcase();
+            var stake=g.cars[0].id;
+            Assert.IsTrue(g.StartRace(stake,true));
+            Assert.IsTrue(store.Save(g));
+            var interrupted=store.Load(out _);
+            Assert.IsTrue(interrupted.EndRace(false));
+            Assert.IsTrue(store.Save(interrupted));
+            File.WriteAllText(Path.Combine(root,"galeri.json"),"{}");
+            var restored=store.Load(out var recovered);
+            Assert.IsTrue(recovered);
+            Assert.IsNull(restored.Owned(stake));
+            Assert.AreEqual(2,restored.cars.Count);
+            Assert.AreEqual(g.cash,restored.cash);
+            Assert.IsFalse(restored.EndRace(false));
+            Assert.AreEqual(1,restored.lost);
+        }
+
+        [Test] public void ReloadKeepsCounterofferAndFinalAttempt()
+        {
+            var g=Business.Showcase();
+            var car=g.cars[0];
+            var buyer=car.buyers[0];
+            var next=car.buyers[1].id;
+            for(int i=0;i<2;i++) Assert.IsFalse(g.Sell(car.id,buyer.id,buyer.limit+1));
+            Assert.IsTrue(store.Save(g));
+            var restored=store.Load(out _);
+            var queue=restored.Owned(car.id).buyers;
+            Assert.AreEqual(buyer.cash,queue[0].cash);
+            Assert.AreEqual(2,queue[0].attempts);
+            Assert.IsFalse(restored.Sell(car.id,buyer.id,buyer.limit+1));
+            Assert.AreEqual(next,queue[0].id);
+            Assert.IsFalse(restored.Sell(car.id,buyer.id,buyer.cash));
+            Assert.AreEqual(g.cash,restored.cash);
+        }
+
         [Test] public void AwayCarsHaveNoNewBuyers()
         {
             var g=Business.Showcase();

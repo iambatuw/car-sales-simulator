@@ -36,6 +36,7 @@ namespace Kiyi
             void Press(Button id,string key,string pad=null)
             {
                 var a=extra.AddAction(id.ToString(),InputActionType.Button,binding:key);
+                if(id==Button.Back) a.AddBinding("<Mouse>/rightButton");
                 if(pad!=null) a.AddBinding("<Gamepad>/"+pad);
                 a.performed+=_=>presses[(int)id]=true;
             }

@@ -25,7 +25,10 @@ namespace Kiyi
         void Awake()
         {
             Application.targetFrameRate=60;
-            store=new GameStore(Path.Combine(Application.persistentDataPath,Application.isEditor?"KiyikentEditor":"Kiyikent"));
+            string profile=Application.isEditor?"KiyikentEditor":"Kiyikent";
+            if(System.Array.Exists(System.Environment.GetCommandLineArgs(),arg=>arg=="-kiyi-practice"))
+                profile="KiyikentPractice";
+            store=new GameStore(Path.Combine(Application.persistentDataPath,profile));
             Game=Business.Showcase();
             city=new GameObject("Kıyıkent • Dünya").transform;
             city.SetParent(transform,false);

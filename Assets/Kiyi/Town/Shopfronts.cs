@@ -32,9 +32,17 @@ namespace Kiyi
                 bool cafe = label.Contains("KAFE") || label.Contains("KAHVE") || label.Contains("ÇAY");
                 bool bakery = label.Contains("FIRIN") || label.Contains("BÖREK") || label.Contains("PİDE");
                 bool maritime = label.Contains("BALIK") || label.Contains("YELKEN") || label.Contains("KAYIK");
+                bool florist = label.Contains("ÇİÇEK");
+                bool produce = label.Contains("MANAV") || label.Contains("BAKKAL");
+                bool dessert = label.Contains("DONDURMA") || label.Contains("TATLI") || label.Contains("PASTANE");
                 if (cafe) { stripe = 0x23736A; panel = 0x154741; post = Timber; }
                 else if (bakery) { stripe = 0xCE572C; panel = 0x79402C; post = Copper; }
                 else if (maritime) { stripe = 0x287CAD; panel = 0x153E65; post = 0x46748B; }
+                else if (florist) { stripe = 0xBD466F; panel = 0x613651; post = Pine; }
+                else if (produce) { stripe = 0x68953E; panel = Pine; post = Timber; }
+                else if (dessert) { stripe = 0xE66B72; panel = 0x753C4A; post = Cream; }
+                string special = cafe ? "ÇAY" : bakery ? "SİMİT" : label.Contains("BALIK") ? "LEVREK" :
+                    florist ? "LALE" : produce ? "LİMON" : dessert ? "DONDURMA" : null;
                 float span = width - .64f;
                 b.Box(0, 3.43f, z - .16f, span, .98f, .37f, panel, Mix(panel, Ink, 32));
                 b.Box(0, 3.93f, z - .18f, span + .09f, .087f, .46f, Cream);
@@ -89,6 +97,8 @@ namespace Kiyi
 
                 const int bays = 5;
                 int door = Chance(50) ? 2 : Chance(50) ? 1 : 3;
+                // Keep the painted window on the opposite side from pavement tables and crates.
+                int feature = door < 2 ? 0 : 4;
                 float pitch = span / bays;
                 b.Wall(0, 1.51f, z - .081f, span, 2.89f, post);
                 for (int i = 0; i < bays; i++)
@@ -114,6 +124,11 @@ namespace Kiyi
                         d.Wall(x, .245f, z - .154f, pitch - .14f, .32f, panel, Ink);
                         d.Wall(x, .254f, z - .17f, pitch - .35f, .147f, Mix(panel, Cloud, 16), panel);
                         d.Box(x, .45f, z - .13f, pitch - .057f, .125f, .35f, Cream, Limestone);
+                        if (i == feature && special != null)
+                        {
+                            PaintedSpecial(x, z - .165f, special, panel);
+                            continue;
+                        }
                         // Pendant lights and displays under the reflected sky.
                         float lamp = x - pitch * .236f;
                         d.Wall(lamp, 2.156f, z - .152f, .026f, .38f, Ink);
@@ -140,7 +155,15 @@ namespace Kiyi
                         if ((index + i) % 3 == 0)
                         {
                             d.Wall(x + .3f, 1.41f, z - .178f, .71f, 1.04f, Cream);
-                            d.Wall(x + .3f, 1.52f, z - .193f, .62f, .66f, stripe, panel);
+                            // A screen-printed harbour postcard with the sun behind two sails.
+                            float px = x + .3f;
+                            d.Wall(px, 1.52f, z - .193f, .62f, .66f, Sky, Sun);
+                            PaintedDisc(px + .122f, 1.643f, z - .2f, .111f, .111f, Sun);
+                            d.Wall(px, 1.292f, z - .208f, .62f, .204f, Lagoon, Blue);
+                            var mast = V(px - .035f, 1.369f, z - .216f);
+                            d.Tri(mast, mast - Vector3.right * .173f, mast + Up * .386f, Cloud);
+                            d.Tri(mast + V(.025f, 0, 0), mast + V(.025f, .273f, 0), mast + V(.187f, 0, 0), Tile);
+                            d.Wall(px - .04f, 1.33f, z - .216f, .41f, .045f, Ink);
                             d.Wall(x + .3f, 1.083f, z - .193f, .53f, .066f, panel);
                             d.Wall(x + .23f, .977f, z - .193f, .39f, .041f, panel);
                         }
@@ -151,7 +174,7 @@ namespace Kiyi
 
                 // The angle and valance are visible from across the street and from underneath.
                 bool patterned = Chance(65);
-                int stripes = cafe ? 1 : bakery ? 17 : maritime ? 13 : patterned ? 25 : 1;
+                int stripes = cafe ? 1 : bakery ? 17 : maritime ? 13 : dessert || florist ? 19 : patterned ? 25 : 1;
                 float piece = span / stripes;
                 for (int i = 0; i < stripes; i++)
                 {
@@ -185,6 +208,86 @@ namespace Kiyi
                     d.Rod(V(px, 2.11f, z - .21f), V(px, 2.56f, z - 1.59f), .03f, .03f, post);
                     d.Post(px, .04f, z - .77f, .67f, .24f, .34f, Tile);
                     Crown(V(px, .945f, z - .77f), .435f, .56f, .422f, Leaf, d);
+                }
+            }
+
+            // Flat sign-painting in the block's existing close-range mesh, facing local -Z.
+            void PaintedDisc(float x, float y, float z, float rx, float ry, int color)
+            {
+                var center = V(x, y, z);
+                var prev = center + Up * ry;
+                for (int n = 1; n <= 12; n++)
+                {
+                    float angle = n * Tau / 12;
+                    var next = center + V(rx * Mathf.Sin(angle), ry * Mathf.Cos(angle), 0);
+                    d.Tri(center, prev, next, color);
+                    prev = next;
+                }
+            }
+
+            void PaintedSpecial(float x, float z, string title, int panel)
+            {
+                int enamel = Mix(panel, Ink, 44);
+                d.Wall(x, 1.4f, z, 1.49f, 1.54f, Gold);
+                d.Wall(x, 1.4f, z - .008f, 1.43f, 1.48f, enamel);
+                d.Wall(x, 1.111f, z - .016f, 1.12f, .022f, Gold);
+                Lettering(d, title, x, .904f, z - .02f, .214f, 1.22f, Cream);
+                z -= .025f;
+                switch (title)
+                {
+                    case "ÇAY":
+                        // The narrow waist and flared rim of an ince belli glass.
+                        d.Quad(V(x - .134f, 1.55f, z), V(x - .241f, 1.95f, z),
+                            V(x + .241f, 1.95f, z), V(x + .134f, 1.55f, z), Cream, Gold);
+                        d.Quad(V(x - .202f, 1.31f, z), V(x - .134f, 1.55f, z),
+                            V(x + .134f, 1.55f, z), V(x + .202f, 1.31f, z), Gold, Cream);
+                        d.Quad(V(x - .1f, 1.55f, z - .01f), V(x - .174f, 1.844f, z - .01f),
+                            V(x + .174f, 1.844f, z - .01f), V(x + .1f, 1.55f, z - .01f), Tile, 0x972D12);
+                        d.Quad(V(x - .155f, 1.35f, z - .01f), V(x - .1f, 1.55f, z - .01f),
+                            V(x + .1f, 1.55f, z - .01f), V(x + .155f, 1.35f, z - .01f), 0x972D12, 0x5F1E14);
+                        PaintedDisc(x, 1.281f, z - .015f, .39f, .055f, Cream);
+                        break;
+                    case "SİMİT":
+                        PaintedDisc(x, 1.593f, z, .436f, .36f, Copper);
+                        PaintedDisc(x, 1.593f, z - .009f, .222f, .183f, enamel);
+                        for (int i = 0; i < 16; i++)
+                        {
+                            float angle = i * Tau / 16;
+                            float r = (i & 1) == 0 ? .291f : .36f;
+                            d.Wall(x + r * Mathf.Sin(angle), 1.593f + .827f * r * Mathf.Cos(angle),
+                                z - .012f, .048f, .026f, Cream);
+                        }
+                        break;
+                    case "LEVREK":
+                        d.Tri(V(x - .536f, 1.344f, z), V(x - .536f, 1.861f, z), V(x - .148f, 1.6f, z), Sun);
+                        PaintedDisc(x + .089f, 1.6f, z - .009f, .425f, .227f, Cream);
+                        PaintedDisc(x + .343f, 1.651f, z - .019f, .045f, .045f, Ink);
+                        d.Tri(V(x, 1.6f, z - .019f), V(x - .172f, 1.421f, z - .019f), V(x + .17f, 1.6f, z - .019f), Lagoon);
+                        break;
+                    case "LALE":
+                        d.Wall(x, 1.435f, z, .041f, .474f, Grass);
+                        d.Tri(V(x, 1.248f, z - .01f), V(x - .382f, 1.541f, z - .01f), V(x - .04f, 1.433f, z - .01f), Lime);
+                        d.Tri(V(x, 1.299f, z - .01f), V(x + .067f, 1.489f, z - .01f), V(x + .368f, 1.62f, z - .01f), Grass);
+                        PaintedDisc(x, 1.701f, z - .01f, .222f, .186f, Rose);
+                        for (int i = -1; i <= 1; i++)
+                        {
+                            float px = x + i * .138f;
+                            d.Tri(V(px - .084f, 1.701f, z - .01f), V(px + i * .091f, 1.989f, z - .01f),
+                                V(px + .084f, 1.701f, z - .01f), Rose);
+                        }
+                        break;
+                    case "LİMON":
+                        PaintedDisc(x, 1.535f, z, .381f, .244f, 0xFFD94A);
+                        d.Quad(V(x, 1.752f, z - .01f), V(x + .071f, 1.932f, z - .01f),
+                            V(x + .35f, 1.978f, z - .01f), V(x + .222f, 1.801f, z - .01f), Lime);
+                        PaintedDisc(x - .148f, 1.644f, z - .01f, .088f, .032f, Cream);
+                        break;
+                    case "DONDURMA":
+                        d.Tri(V(x, 1.189f, z), V(x - .224f, 1.709f, z), V(x + .224f, 1.709f, z), Gold);
+                        PaintedDisc(x - .119f, 1.703f, z - .01f, .145f, .145f, Rose);
+                        PaintedDisc(x + .119f, 1.703f, z - .02f, .145f, .145f, Sky);
+                        PaintedDisc(x, 1.88f, z - .03f, .147f, .147f, Cream);
+                        break;
                 }
             }
 

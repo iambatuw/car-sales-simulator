@@ -360,10 +360,16 @@ namespace Kiyi
             keys.FrameEnd();
         }
 
+        void OpenMap()
+        {
+            site=route>=0?route:Game.activeShop;
+            Show(Page.Map);
+        }
+
         void FreePlay(float dt)
         {
             if(keys.Hit(Key.Help)){helpReturn=Page.Walk;Show(Page.Help);return;}
-            if(keys.Hit(Key.Map)&&race==null) {site=route>=0?route:Game.activeShop;Show(Page.Map);return;}
+            if(keys.Hit(Key.Map)&&race==null) {OpenMap();return;}
             if(keys.Hit(Key.Tab)&&race==null&&!Driving) {OpenOffice(Page.Stock,true);return;}
             if(!Application.isEditor && Cursor.lockState!=CursorLockMode.Locked) LockCursor();
             if(race==null)
@@ -434,7 +440,8 @@ namespace Kiyi
             if(string.IsNullOrWhiteSpace(value)||ui==null) return;
             if(toast) {toast.gameObject.SetActive(false);Destroy(toast.gameObject);}
             float w=Mathf.Clamp(92+value.Length*10.1f,310,940);
-            toast=ui.Group(ui.frame,(ui.W-w)*.5f,98,w,49,"Bildirim");
+            float top=OnRoad?98:Mathf.Max(0,(ui.H-810)*.5f+2);
+            toast=ui.Group(ui.frame,(ui.W-w)*.5f,top,w,49,"Bildirim");
             ui.Fill(toast,0,0,w,49,Palette.Night,.97f,9);
             ui.Fill(toast,0,7,4,35,warn?Palette.Sun:Palette.Aqua,1,2);
             ui.Icon(toast,warn?Symbol.Bolt:Symbol.Check,14,13,23,warn?Palette.Sun:Palette.Aqua);

@@ -100,6 +100,42 @@ namespace Kiyi.Tests
             Assert.That(g.StartRace(c.id,false),Is.True);
         }
 
+        [Test] public void ActiveWagerReservesSpaceForThePrize()
+        {
+            g.cash=10000000;
+            var first=g.offers[0];
+            Assert.IsTrue(g.Buy(first.id,first.ask));
+            Assert.IsTrue(g.StartRace(c.id,true));
+            var offer=g.offers[0];
+            var before=g.cash;
+            Assert.IsFalse(g.Buy(offer.id,offer.ask));
+            Assert.AreEqual(before,g.cash);
+            Assert.IsTrue(g.EndRace(true));
+            Assert.AreEqual(g.Capacity,g.cars.Count);
+        }
+
+        [Test] public void ActiveWagerPreservesTheLastUnstakedCar()
+        {
+            g.cars.RemoveAt(1);
+            var other=g.cars[1];
+            var buyer=other.buyers[0];
+            Assert.IsTrue(g.StartRace(c.id,true));
+            Assert.IsFalse(g.Sell(other.id,buyer.id,buyer.cash));
+            Assert.IsTrue(g.EndRace(false));
+            Assert.AreSame(other,g.cars.Single());
+            Assert.IsTrue(g.Sell(other.id,buyer.id,buyer.cash));
+        }
+
+        [Test] public void BuyersIgnoreTheRacingVehicleUntilItReturns()
+        {
+            Assert.IsTrue(g.StartRace(c.id,false));
+            g.Advance(240);
+            Assert.IsEmpty(c.buyers);
+            Assert.IsTrue(g.EndRace(false));
+            g.Advance(60);
+            Assert.IsNotEmpty(c.buyers);
+        }
+
         [Test] public void EmptyWalletAndEmptyStockCanRecoverWithoutRestart()
         {
             g.cash=0;

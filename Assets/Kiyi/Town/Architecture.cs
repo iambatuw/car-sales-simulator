@@ -74,9 +74,10 @@ namespace Kiyi
 
                 // Vary cornices, roof terraces and sun collectors even on the narrow lanes.
                 b.Box(0, h - .12f, 0, w + .32f, .26f, depth + .32f, trim, stone);
+                int roofColor = 0;
                 if (tiled)
                 {
-                    int roofColor = Pick(Roofs);
+                    roofColor = Pick(Roofs);
                     Hip(w + 1.06f, h, depth + 1.06f, Range(1.15f, 2.35f), roofColor);
                     b.Box(w * .29f, h + 1.2f, depth * .21f, .82f, 2.6f, .86f, plaster);
                     b.Box(w * .29f, h + 2.54f, depth * .21f, 1, .18f, 1, Brick);
@@ -129,6 +130,12 @@ namespace Kiyi
 
                     if (street)
                     {
+                        if (!tiled && !tower)
+                        {
+                            b.Box(0, h + .65f, face + .12f, span, .57f, .19f, plaster, stone);
+                            b.Box(0, h + .96f, face + .12f, span + .07f, .08f, .27f, trim);
+                            d.Wall(0, h + .84f, face + .014f, span, .065f, accent);
+                        }
                         // Narrow washes below the cornices simulate dirt and contact shade.
                         int upper = Mix(plaster, stone, 5);
                         d.Wall(0, h - .43f, face - .009f, span, .42f, Mix(upper, Iron, 36), upper);
@@ -165,6 +172,9 @@ namespace Kiyi
                     }
 
                     bool alternating = Chance(60);
+                    // Use plot coordinates so the seeded sequence for shops and trees stays unchanged.
+                    int style = Mathf.Abs(cx / 60 * 7 + cz / 60 * 11 + sx * 3 + sz + side);
+                    int projectingBay = tiled && style % 3 != 0 ? (alternating ? 0 : 1) : -1;
                     for (int level = 0; level < floors; level++)
                     {
                         float floorY = ground + storey * level;
@@ -172,12 +182,20 @@ namespace Kiyi
                         {
                             float local = (i - (bays - 1) * .5f) * pitch;
                             bool balcony = street && !tower && (i + (alternating ? 1 : 0)) % 3 == 1;
+                            if (balcony && i == projectingBay)
+                            {
+                                Cumba(local, floorY, face, pitch * .9f, storey, accent, roofColor,
+                                    level == 0 && !shopfront, level == floors - 1);
+                                continue;
+                            }
                             float ww = tower ? pitch - .14f : balcony ? pitch * .71f : street ? pitch * .51f : 1.48f;
                             float wh = balcony ? 2.44f : tower ? 2.35f : 1.76f;
                             Window(local, floorY + (balcony ? 1.31f : 1.57f), face, ww, wh, accent,
                                 street, street && !balcony && tiled, balcony);
                             if (balcony)
                             {
+                                if (!tiled && level == 0)
+                                    BalconyFrame(local, ground, face, pitch, h - ground, accent, style);
                                 Balcony(local, floorY, face, pitch * .93f, accent, tiled);
                                 if (tiled && (level + i + floors + side) % 3 == 1)
                                     Sunshade(local, floorY + 2.69f, face, pitch * .87f, accent);
@@ -187,6 +205,69 @@ namespace Kiyi
                         }
                     }
                 }
+            }
+
+            // Painted timber bay with side lights, recessed panels and a small hipped canopy.
+            void Cumba(float x, float y, float z, float width, float height, int paint, int tile,
+                bool brackets, bool last)
+            {
+                float f = z - 1.08f;
+                int shadow = Mix(paint, Ink, 42);
+                int highlight = Mix(paint, Cream, 42);
+                float body = last ? height - .16f : height;
+                b.Box(x, y + body * .5f, z - .54f, width, body, 1.08f, paint, shadow);
+                b.Box(x, y + .06f, z - .58f, width + .14f, .17f, 1.2f, highlight, shadow);
+                Window(x, y + 1.62f, f, width - .48f, 1.83f, paint, true, false, false);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float edge = x + s * (width * .5f + .015f);
+                    var sill = V(edge, y + .7f, z - .59f);
+                    var extent = Vector3.forward * (.35f * s);
+                    var up = Up * 1.84f;
+                    b.Quad(sill - extent, sill - extent + up, sill + extent + up, sill + extent, Sky, Blue);
+                    d.Box(edge, y + 2.1f, z - .59f, .055f, .056f, .72f, Cream);
+                    d.Wall(edge - s * .085f, y + body * .5f, f - .036f, .09f, body - .16f, highlight, paint);
+                    if (brackets)
+                    {
+                        float support = edge - s * .27f;
+                        d.Rod(V(support, y - .54f, z), V(support, y, f + .12f), .105f, .105f, shadow, 4);
+                    }
+                }
+                for (int i = -1; i <= 1; i++)
+                {
+                    float panel = x + i * width * .3f;
+                    d.Wall(panel, y + .37f, f - .025f, width * .265f, .29f, highlight, shadow);
+                    d.Wall(panel, y + .37f, f - .035f, width * .23f, .21f, shadow, paint);
+                }
+                if (Chance(26)) Flowers(x, y + .63f, f - .28f, 1.64f);
+                if (!last) return;
+                float top = y + height - .16f;
+                b.Box(x, top - .05f, z - .65f, width + .4f, .15f, 1.35f, Cream, shadow);
+                var left = V(x - width * .5f - .23f, top + .03f, z - 1.38f);
+                var right = V(x + width * .5f + .23f, top + .03f, z - 1.38f);
+                var back = Vector3.forward * 2.13f;
+                var ridge = left + back + V(.66f, .28f, 0);
+                var end = right + back + V(-.66f, .28f, 0);
+                b.Quad(left, ridge, end, right, tile, Mix(tile, Brick, 55));
+                b.Tri(left, left + back, ridge, Mix(tile, Iron, 23));
+                b.Tri(right, end, right + back, Mix(tile, Cream, 14));
+            }
+
+            void BalconyFrame(float x, float y, float z, float pitch, float height, int accent, int style)
+            {
+                int edge = Mix(accent, Cloud, 22);
+                b.Wall(x, y + height * .5f, z - .016f, pitch * .94f, height, accent, Mix(accent, Ink, 50));
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    float side = x + s * pitch * .445f;
+                    bool screen = s == (style % 2 == 0 ? 1 : -1);
+                    float depth = screen ? 1.24f : .37f;
+                    b.Box(side, y + height * .5f, z - depth * .5f, .13f, height, depth, Cloud, Limestone);
+                    if (screen)
+                        d.Wall(side, y + height * .5f, z - depth - .01f, .07f, height, edge);
+                }
+                b.Box(x, y + height - .06f, z - .67f, pitch * .99f, .21f, 1.41f, edge, accent);
+                b.Box(x, y + height + .07f, z - .7f, pitch, .08f, 1.46f, Cloud);
             }
 
             // The penthouse forms the rear support of the roof terrace.

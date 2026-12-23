@@ -280,8 +280,29 @@ namespace Kiyi
             for(int j=0;j<36;j++)
             for(int k=0;k<3;k++)
                 s.Box(-8.75f+j*.5f,.079f,-5+k*.5f,.5f,.033f,.5f,(j+k)%2==0?White:Night);
-            s.Box(0,2.2f,6,13,4.4f,.5f,Ink,true);
-            s.Sign("01   /   02",0,2.24f,5.72f,1.19f,Sun);
+            // Timing booth above two scrutineering bays. The approach stays open.
+            s.Box(0,2.1f,12.5f,15.4f,4.2f,.4f,Graphite,true);
+            s.Box(0,4.32f,8.8f,15.8f,.36f,8.4f,Ivory);
+            s.Box(0,5.64f,9.48f,12.6f,2.36f,4.75f,Ink);
+            s.Box(0,5.71f,7.04f,12.12f,1.61f,.1f,Glass,false,Gloss);
+            for(int pane=-3;pane<=3;pane++) s.Box(pane*1.76f,5.71f,6.94f,.096f,1.7f,.12f,Steel);
+            s.Box(0,6.94f,9.21f,13.59f,.28f,5.9f,Sun);
+            s.Box(0,4.27f,4.49f,15.77f,.74f,.26f,Ink);
+            for(int post=-1;post<=1;post++)
+            {
+                s.Box(post*7.43f,2,8.89f,.46f,4,7.84f,Steel,true);
+                s.Box(post*7.43f,1.99f,4.89f,.5f,4,.18f,Sun);
+                for(int n=0;n<4;n++) s.Box(post*7.43f,.32f+n*.43f,4.77f,.51f,.17f,.09f,Ink);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=3.72f*side;
+                s.Sign(side<0?"01   KAYIT":"02   KONTROL",x,4.29f,4.33f,.39f,Ivory,5.6f);
+                s.Box(x,3.95f,8.4f,.2f,.08f,5.8f,White,false,Glow);
+                s.Box(x,1.84f,12.14f,5.84f,3.58f,.18f,Steel);
+                for(int n=0;n<13;n++) s.Box(x,.22f+n*.264f,12.02f,5.8f,.043f,.09f,Graphite);
+                for(int edge=-1;edge<=1;edge+=2) s.Box(x+edge*1.8f,.081f,5,.12f,.018f,10,Gold);
+            }
         }
     }
 }

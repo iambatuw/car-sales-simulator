@@ -34,7 +34,7 @@ namespace Kiyi
         public static Vector3 MarketSeller(int slot) => Slot(Market,slot)+new Vector3(1.5f,0,-2.5f);
         public static float Heading(int site,int slot) => site==Market ? 156 : 203;
         public static Vector3 TravelPoint(int i) => i<3 ? Centre(i)+new Vector3(0,0,-9.2f) :
-            i>=3 && i<=Market ? Entry(i) : Centre(i)+new Vector3(0,0,-10);
+            i<=Market || i==Race ? Entry(i) : Centre(i)+new Vector3(0,0,-10);
     }
 
     public static class Palette

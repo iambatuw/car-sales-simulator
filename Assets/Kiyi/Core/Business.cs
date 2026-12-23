@@ -103,7 +103,7 @@ namespace Kiyi
                 Car next=null;
                 foreach(var c in cars)
                 {
-                    if(c.buyers.Count>=3 || Now<c.nextBuyerMinute || (displayed!=null&&!displayed(c))) continue;
+                    if(c.id==raceCar || c.buyers.Count>=3 || Now<c.nextBuyerMinute || (displayed!=null&&!displayed(c))) continue;
                     if(c.ask>c.Value*1.20 && minutes%120!=0) continue;
                     if(next==null || c.nextBuyerMinute<next.nextBuyerMinute) next=c;
                 }
@@ -142,6 +142,7 @@ namespace Kiyi
             var c=Offer(id);
             if(c==null || (c.source==Source.Market&&!MarketOpen)) return Reject("Bu teklif artık geçerli değil.");
             if(cars.Count>=Capacity) return Reject("Galeri dolu. Önce bir araç sat veya daha büyük bir galeriye taşın.");
+            if(wager && cars.Count==Capacity-1) return Reject("Son yer yarış ödülü için ayrıldı.");
             if(price<=0 || price>c.ask) return Reject("Satış bedelini kontrol et.");
             if(price<c.floor) return Reject("Satıcı son fiyatını söyledi. En az "+Money(c.floor)+" istiyor.");
             if(price>cash) return Reject("Bakiye yetersiz.");
@@ -187,6 +188,7 @@ namespace Kiyi
         {
             var c=Owned(id);
             if(c==null||c.buyers.Count==0||c.buyers[0].id!=buyerId) return Reject("Bu görüşme sona erdi.");
+            if(id==raceCar || (wager && cars.Count<=2)) return Reject("Bu aracı satmak için yarışın bitmesini bekle.");
             var b=c.buyers[0];
             if(b.wantsReport&&!c.certified) return Reject("Müşteri onaylı ekspertiz istiyor.");
             if(price<=0) return Reject("Geçerli bir fiyat seç.");

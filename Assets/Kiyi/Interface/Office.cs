@@ -242,7 +242,13 @@ namespace Kiyi
             }
             Option(0,Symbol.Clock,"3 saat bekle",180);
             Option(153,Symbol.Sun,"Yarın sabah",1440+480-Game.minutes);
-            Option(306,Symbol.Store,"Gelecek cumartesi",saturday*1440+480-Game.minutes);
+            if(saturday>1) Option(306,Symbol.Store,"Gelecek cumartesi",saturday*1440+480-Game.minutes);
+            else
+            {
+                ui.Icon(p,Symbol.Store,440,355,40,Gold);
+                ui.Txt(p,"Oto pazarı yarın açık",504,334,560,44,29,White,Tall);
+                ui.Txt(p,"Yarın sabahı seçip haritadan oto pazarına gidebilirsin.",504,380,585,38,18,Muted);
+            }
             ui.Txt(p,"Galeri kapanınca bekleyen müşteriler ayrılır.",420,461,697,46,18,Warm);
         }
     }

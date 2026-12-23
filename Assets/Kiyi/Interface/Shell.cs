@@ -27,8 +27,11 @@ namespace Kiyi
             ui.Txt(p,title,31,29,width-123,51,39,White,Tall);
             if(AtDesk)
             {
-                ui.Key(p,"E",width-262,30);
-                ui.Txt(p,"Masadan kalk",width-219,22,142,44,18,White,Bold);
+                float left=width-(ScreenMode is Page.Office or Page.Stock or Page.Shop or Page.Ledger or Page.Day?451:262);
+                var exit=ui.Fill(p,left-7,22,184,44,Graphite,1,4);
+                ui.Click(exit,LeaveDesk,"Masadan kalk");
+                ui.Key(p,"E",left,30);
+                ui.Txt(p,"Masadan kalk",left+43,22,134,44,18,White,Bold);
             }
             ui.Mini(p,Symbol.Close,width-76,22,44,Back,Ink);
             ui.Rule(p,0,88,width);
@@ -115,6 +118,14 @@ namespace Kiyi
             if(race!=null) MenuLine(p,370,"Yarıştan çekil",()=>Show(Page.LeaveRace));
             else
             {
+                var shortcuts=ui.Group(content,851,315,470,274,"Hızlı erişim");
+                ui.Txt(shortcuts,"Hızlı erişim",0,0,390,43,30,White,Tall);
+                ui.Btn(shortcuts,"Şehir haritası",0,54,382,54,OpenMap,Graphite,White,Symbol.Pin);
+                if(!Driving) ui.Btn(shortcuts,"Araçlarım",0,118,382,54,()=>OpenOffice(Page.Stock,true),Graphite,White,Symbol.Garage);
+                else if(Mathf.Abs(speed)<=2.5f)
+                    ui.Btn(shortcuts,"Araçtan in",0,118,382,54,()=>{Show(Page.Walk);ExitCar(false);},Graphite,White,Symbol.Key);
+                if(action!=ActionPoint.None && (!Driving || Mathf.Abs(speed)<2))
+                    ui.Btn(shortcuts,prompt,0,182,382,54,()=>{Show(Page.Walk);PickAction();Interact();},Aqua,Ink,null,17);
                 MenuLine(p,348,"Oyunu kaydet",()=>{if(Save())Notify("Oyun kaydedildi.");});
                 MenuLine(p,409,"Kaydet ve ana menüye dön",ToTitle);
             }
@@ -157,12 +168,12 @@ namespace Kiyi
             Row(4,"F","Araca bin veya araçtan in");
             Row(5,"Boşluk","El freni");
             Row(6,"P","Fotoğraf modunu aç");
-            Row(7,"Sol tık","Fotoğraf çek");
+            Row(7,"Sol tık","Etkileşime geç veya fotoğraf çek");
             Row(8,"Tab","Stoktaki araçları incele");
             Row(9,"M","Harita ve hızlı seyahat");
             Row(10,"B  /  L  /  C","Korna, farlar ve kamera");
             Row(11,"R","Geri dön veya aracı kurtar");
-            Row(12,"H  /  Esc","Rehber veya geri dön");
+            Row(12,"Esc / Sağ tık","Mola veya geri dön   •   H Rehber");
             void Tip(int i,string title,string body)
             {
                 int y=110+i*142;

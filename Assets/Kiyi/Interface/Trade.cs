@@ -194,10 +194,12 @@ namespace Kiyi
             {
                 draft=value??0;
                 bool valid=value>=minimum && value<=maximum;
-                if(submit) submit.interactable=valid;
+                if(submit) submit.interactable=valid && (!buy || (draft<=Game.cash && Game.cars.Count<Game.Capacity));
                 hint.text=!value.HasValue?"Tutar gir":value<minimum?"En az "+Money(minimum):
-                    value>maximum?"En fazla "+Money(maximum):"Klavyeden tutar yaz";
-                hint.color=Hex(valid?Muted:Warm);
+                    value>maximum?"En fazla "+Money(maximum):
+                    buy && Game.cars.Count>=Game.Capacity?"Galeri dolu":
+                    buy && draft>Game.cash?"Bütçen "+Money(Game.cash):"Klavyeden tutar yaz";
+                hint.color=Hex(valid && (!buy || draft<=Game.cash)?Muted:Warm);
                 HudText(amount,value.HasValue?Money(value.Value):"—",43);
                 amount.color=Hex(valid?Ivory:Warm);
                 if(!valid)
@@ -212,7 +214,7 @@ namespace Kiyi
                 long difference=buy?Game.cash-price:price-c.cost;
                 outcome.text=buy?(difference<0?"Eksik bakiye":"Kalan bakiye"):
                     difference<0?"Zarar":listing?"Beklenen kâr":"Satış kârı";
-                HudText(net,(!buy&&difference>0?"+":"")+Money(difference),23);
+                HudText(net,(!buy&&difference>0?"+":"")+Money(buy?Math.Abs(difference):difference),23);
                 net.color=Hex(difference<0?Palette.Sun:Aqua);
             };
             entry.Set(Mathf.Clamp(price,minimum,maximum));

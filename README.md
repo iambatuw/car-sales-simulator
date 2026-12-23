@@ -27,6 +27,8 @@ Windows paketini bir klasöre tamamen çıkar ve **Kiyi.exe** dosyasını aç. U
 
 [Şehir haritasında](docs/gorseller/harita.png) bir yer adına veya simgeye tıklayarak rotayı önizle. Sağdaki mesafeler kuş uçuşudur. **Rota çiz** ile mini haritada yolu takip et veya **Hızlı seyahat** ile girişe git. [Piston](docs/gorseller/servis.png) onarım ve modifiye, [Köpük](docs/gorseller/yikama.png) yıkama hizmeti verir.
 
+Yaya durumdayken haritada kendi galerini seçip **Ofise git** ile masanın yanına geçebilirsin. Sağ tık mola menüsünü açar. Buradan haritaya, yaya durumdayken stoka ve yakınındaki etkileşime ulaşabilirsin. Menülerde sağ tık önceki ekrana döner.
+
 Menülerde yön tuşları ve Enter ile seçim yapabilirsin. Esc ile önceki ekrana dön. Masaüstündeki beş uygulama arasında yön tuşları veya fareyle gez. İlanlar açıldığında ilk araç seçilir. Araç incelemesinden geri döndüğünde seçimin korunur.
 
 Teklif veya ilan fiyatını rakamlarla yaz. Backspace son rakamı, Delete tutarı siler. Tutarı yeniden yazmak için üzerine tıkla. Artı ve eksi düğmelerinin adımını alttaki tutardan değiştirebilirsin. Satın almak için **Teklif et ve al** düğmesini kullan.
@@ -54,6 +56,8 @@ Teklif veya ilan fiyatını rakamlarla yaz. Backspace son rakamı, Delete tutar�
 ## Kayıtlar
 
 Önceki sürümden gelen **Devam et** seçeneği mevcut ilerlemeni korur. Boş galeri için **Yeni oyun** seç. Menüdeki örnek araçlar başlangıç stokuna eklenmez.
+
+Ayrı bir kayıtla oynamak için Windows EXE’sini `-kiyi-practice` seçeneğiyle açabilirsin. Bu profil aynı dizinde `KiyikentPractice` klasörünü kullanır.
 
 Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\Kiyikent`. Editör ayrı `KiyikentEditor` klasörünü kullanır. Oyun, ticari işlemlerde ve serbest dolaşım sırasında düzenli kaydeder. Araçlar yeniden açılışta galeriye döner. Bozuk ana kayıt için yedek denenir. Yeni oyun eski kaydı ve fotoğrafları `Arsiv` altına taşır. Arşive dönmek için oyun kapalıyken mevcut klasörünü yedekle, ardından ilgili arşivdeki kayıt ve fotoğraf klasörünü birlikte geri kopyala.
 

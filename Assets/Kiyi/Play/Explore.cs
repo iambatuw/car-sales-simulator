@@ -35,8 +35,7 @@ namespace Kiyi
             if(stepMeter>1.79f){stepMeter=0;sound.Play("step");}
             FootCamera();
             PickAction();
-            if(action==ActionPoint.Computer && keys.Hit(Key.Snap) && ClickMonitor())return;
-            if(keys.Hit(Key.Use)) Interact();
+            if(keys.Hit(Key.Use)||keys.Hit(Key.Snap)) Interact();
             else if(keys.Hit(Key.Car)&&closeCar!=null && closeCar.car.source==Source.Stock) EnterCar(closeCar.car.id);
             else if(keys.Hit(Key.Photo)&&closeCar!=null && closeCar.car.source==Source.Stock) StartPhoto(closeCar.car.id);
             else if(keys.Hit(Key.Reset)) { Travel(Game.activeShop);Notify("Galeri girişine döndün."); }
@@ -194,6 +193,20 @@ namespace Kiyi
             Show(c.source==Source.Stock ? Page.Car : Page.Buy);
         }
 
+        void TravelToOffice()
+        {
+            if(Driving || race!=null) return;
+            var desk=TownMap.Desk(Game.activeShop);
+            var arrival=desk+new Vector3(1.28f,0,2.3f);
+            if(!CarMotion.Walkable(arrival)) { Travel(Game.activeShop);return; }
+            route=-1;
+            foot=arrival;
+            yaw=Quaternion.LookRotation(desk-foot).eulerAngles.y;
+            pitch=4;
+            Show(Page.Walk);
+            PickAction();
+        }
+
         public void Travel(int destination)
         {
             if(destination<0||destination>=TownMap.Places.Length||race!=null) return;
@@ -202,7 +215,7 @@ namespace Kiyi
             if(Driving)
             {
                 var p=TownMap.Entry(destination);
-                if(destination==TownMap.Wash || destination==TownMap.Service||destination==TownMap.Race)
+                if(destination==TownMap.Wash || destination==TownMap.Service)
                     p=TownMap.Centre(destination)+Vector3.back*9;
                 p.y=CarMotion.Ground(p);
                 driving.Transform.SetPositionAndRotation(p,Quaternion.identity);
@@ -211,7 +224,7 @@ namespace Kiyi
             else
             {
                 foot=TownMap.TravelPoint(destination);
-                if(destination>=3 && destination<=TownMap.Market) pitch=destination==4?-12:-7;
+                if(destination>=3 && destination<=TownMap.Market || destination==TownMap.Race) pitch=destination==4?-12:-7;
                 if(destination<3&&destination!=Game.activeShop)foot=TownMap.Entry(destination)+Vector3.forward*5;
                 if(!CarMotion.Walkable(foot))foot=TownMap.Entry(destination);
             }
@@ -264,7 +277,7 @@ namespace Kiyi
             if(race==null)
             {
                 PickAction();
-                if(keys.Hit(Key.Use)&&action!=ActionPoint.None){Interact();if(!OnRoad)return;}
+                if((keys.Hit(Key.Use)||keys.Hit(Key.Snap))&&action!=ActionPoint.None){Interact();if(!OnRoad)return;}
                 if(keys.Hit(Key.Car)||keys.Hit(Key.Reset)){ExitCar(keys.Hit(Key.Reset));return;}
                 if(keys.Hit(Key.Photo)&&Mathf.Abs(speed)<1) {StartPhoto(driving.car.id);return;}
             }

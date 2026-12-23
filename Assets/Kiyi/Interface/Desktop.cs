@@ -32,20 +32,6 @@ namespace Kiyi
             PaintDesktop(rect,false);
         }
 
-        bool ClickMonitor()
-        {
-            var direction=View.transform.forward;
-            if(direction.z>=-.01f)return false;
-            var origin=View.transform.position-TownMap.Centre(Game.activeShop)-MonitorCenter;
-            float t=-origin.z/direction.z;
-            if(t<=0 || t>3.85f)return false;
-            var hit=origin+t*direction;
-            var pixel=new Vector2(720-hit.x*1000,405-hit.y*1000);
-            if(!new Rect(0,0,1440,810).Contains(pixel))return false;
-            OpenOffice(Page.Desktop);
-            return true;
-        }
-
         void Desktop(RectTransform content)
         {
             ui.Fill(layer,0,0,ui.W,ui.H,"040C17",.82f).transform.SetAsFirstSibling();

@@ -128,6 +128,10 @@ namespace Kiyi
         string HudObjective()
         {
             if(route>=0) return "Turkuaz rotayı takip et.\nHedefi değiştirmek için M tuşuna bas.";
+            if(action==ActionPoint.Race) return Game.cars.Count==0?"Yarış için önce bir araç al.":Game.cars.Count==1?
+                "Antrenmanda aracın güvende.\nRuhsat yarışı için iki araç gerekli.":"Ruhsat yarışında kaybedersen\naracın rakibine geçer.";
+            if(action==ActionPoint.Wash) return "Yıkama öncesi fiyatı ve kir\noranını kontrol edebilirsin.";
+            if(action==ActionPoint.Service) return "Onarım, performans ve kaplama\nseçeneklerini incele.";
             if((TownMap.Centre(TownMap.Market)-Position).sqrMagnitude<400 && Game.MarketOpen && !Driving)
                 return "Satıcıya yaklaş veya E ile\ntüm pazar ilanlarına göz at.";
             if(Driving) return "M ile bir hedef seç.\nF ile araçtan in.";
@@ -361,7 +365,9 @@ namespace Kiyi
             }
             ui.Rule(list,0,477,591);
             ui.Heading(list,MapName(site),0,486,364,32);
-            if(site<5) ui.Btn(list,"Mülkü incele",400,487,191,38,()=>PreviewProperty(site,Page.Map),Graphite,White,Symbol.House,17);
+            if(site==Game.activeShop && !Driving)
+                ui.Btn(list,"Ofise git",400,487,191,38,TravelToOffice,Graphite,White,Symbol.Monitor,17);
+            else if(site<5) ui.Btn(list,"Mülkü incele",400,487,191,38,()=>PreviewProperty(site,Page.Map),Graphite,White,Symbol.House,17);
             ui.Txt(list,PlaceInfo(site),0,529,591,32,18,Muted);
 
             void SetRoute()

@@ -116,6 +116,27 @@ namespace Kiyi.Tests
             Assert.That(game.Sell(c.id,b.id,b.cash), Is.True);
         }
 
+        [Test] public void UnaffordableReportPreservesNegotiationAndWorkPaysOnlyOnce()
+        {
+            game=Business.Showcase();
+            var car=game.cars.First(x=>x.buyers[0].wantsReport);
+            var buyer=car.buyers[0];
+            var cost=car.cost;
+            game.cash=Business.ReportFee-1;
+            Assert.IsFalse(game.Certify(car.id));
+            Assert.IsFalse(game.Sell(car.id,buyer.id,buyer.cash));
+            Assert.AreEqual(0,buyer.attempts);
+            Assert.AreEqual(cost,car.cost);
+            Assert.AreEqual(Business.ReportFee-1,game.cash);
+            Assert.IsTrue(game.Work());
+            Assert.IsFalse(game.Work());
+            Assert.IsTrue(game.Certify(car.id));
+            Assert.AreEqual(64999,game.cash);
+            Assert.IsTrue(game.Sell(car.id,buyer.id,buyer.cash));
+            Assert.AreEqual(64999+buyer.cash,game.cash);
+            Assert.AreEqual(buyer.cash-cost-Business.ReportFee,game.profit);
+        }
+
         [Test] public void PublishingRequiresPhotoAndBringsInterestedCustomer()
         {
             var offer = game.offers.First();
