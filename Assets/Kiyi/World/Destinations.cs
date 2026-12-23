@@ -116,6 +116,22 @@ namespace Kiyi
             for(int r=-1;r<2;r+=2)
             {
                 s.Box(r*14.75f,2.55f,4,.49f,5.1f,16,Graphite,true);
+                // Clerestory bays and slatted panels along the street-facing sides.
+                for(int k=0;k<4;k++)
+                {
+                    float z=-2+k*4;
+                    s.Box(r*15.02f,.38f,z,.10f,.56f,3.96f,Steel);
+                    s.Box(r*15.04f,3.20f,z,.14f,2.5f,3.75f,Ink);
+                    s.Box(r*15.13f,3.2f,z,.05f,2.23f,3.49f,Glass,false,Gloss);
+                    for(int n=-1;n<=1;n++)
+                        s.Box(r*15.18f,3.2f,z+n*.91f,.07f,2.33f,.052f,Steel);
+                    s.Box(r*15.18f,3.75f,z,.07f,.045f,3.65f,Steel);
+                    s.Box(r*15.21f,1.9f,z,.43f,.093f,3.86f,c,false,Lit);
+                    s.Box(r*15.17f,4.55f,z,.54f,.14f,3.93f,Steel);
+                    for(int n=0;n<4;n++)
+                        s.Box(r*15.06f,.86f+.22f*n,z,.18f,.12f,3.88f,Ink);
+                }
+                s.Box(r*15.05f,5.34f,4,.92f,.26f,17.15f,c,false,Lit);
                 s.Box(r*5.25f,2.55f,4,.49f,5.1f,16,Steel,true);
                 for(int j=-1;j<=1;j++) s.Box(r*5.25f,2.55f,-4.08f,.27f,1.15f,j==0?.14f:.12f,c,false,Lit);
                 for(int j=0;j<4;j++)
@@ -152,6 +168,11 @@ namespace Kiyi
             }
             s.Box(0,4.52f,2.9f,5.9f,.53f,.73f,c);
             s.Box(0,2.54f,11.56f,8,4.69f,.26f,Ink);
+            for(int j=-10;j<=10;j++)
+                s.Box(j*1.4f,2.52f,12.36f,.12f,4.94f,.20f,Steel);
+            s.Box(0,2.8f,12.54f,18,2.43f,.26f,Ink);
+            s.Box(0,1.64f,12.69f,18.1f,.095f,.05f,c,false,Lit);
+            s.Sign(wash?"KÖPÜK   /   OTO YIKAMA":"PİSTON   /   SERVİS",0,2.87f,12.7f,.86f,White,16,180);
             Logo(0,2.49f,11.19f,2.5f);
             for(int j=0;j<12;j++) s.Box(0,.094f,7+j*.22f,5,.015f,.14f,Steel);
         }

@@ -147,7 +147,7 @@ namespace Kiyi
         {
             var wheel = new CoachMesh(far ? 260 : 1950);
             float w = shape.tyre * .5f;
-            float ratio = truck ? .607f : classic ? .612f : exotic ? .797f : sport ? .743f : luxury ? .739f : .661f;
+            float ratio = truck ? .607f : classic ? .612f : exotic ? .797f : sport ? .771f : luxury ? .751f : model == 0 ? .704f : .674f;
             float rim = R * Min(.838f, ratio + .027f * tune);
             int n = far ? 12 : 32;
             void Band(Enamel s, float r0, float x0, float r1, float x1, float u0 = 0, float u1 = 1)
@@ -211,7 +211,7 @@ namespace Kiyi
             bool split = !far && (exotic || model == 11 || model == 2 || tune == 1);
             if (far) spokes = Min(spokes, 6);
             if (tune >= 2) spokes = 6;
-            float twist = exotic || model == 11 ? .244f : rally ? .106f : model == 0 ? -.156f : 0;
+            float twist = exotic || model == 11 ? .244f : model == 2 ? .132f : rally ? .106f : model == 0 ? -.156f : 0;
             float baseAngle = .189f;
             Vector3 Radial(float angle, float radius, float depth) =>
                 new Vector3(depth * w, Cos(angle) * radius * rim, Sin(angle) * radius * rim);
@@ -235,7 +235,16 @@ namespace Kiyi
                         var u = (a + b) * .5f + right * .011f;
                         var v = (c + d) * .5f + right * .008f;
                         wheel.Quad(wheelPaint, right, a, d, v, u);
-                        wheel.Quad(tune == 2 || truck && tune == 0 ? Carbon : wheelPaint, right, b, c, v, u);
+                        wheel.Quad(tune == 2 || truck && tune == 0 ? Carbon : model == 2 && tune == 0 ? Steel : wheelPaint,
+                                   right, b, c, v, u);
+                        if (model == 0 && tune == 0)
+                        {
+                            // Recessed graphite detail down the wide cast spokes.
+                            Vector3 Inlay(float t, float width) =>
+                                Lerp(Lerp(u, v, t), Lerp(b, c, t), width) + right * .0018f;
+                            wheel.Quad(Carbon, right, Inlay(.156f, .21f), Inlay(.156f, .76f),
+                                       Inlay(.847f, .63f), Inlay(.847f, .36f));
+                        }
                         Vector3 inner = left * (w * .25f);
                         Vector3 normal = new Vector3(0, -Sin(angle), Cos(angle));
                         wheel.Quad(Carbon, normal, b, c, c + inner, b + inner);

@@ -81,7 +81,7 @@ namespace Kiyi
             L = shape.length * .5f;
             B = shape.clearance - (truck ? 0 : tune * .006f);
             R = shape.radius;
-            axleX = W - shape.tyre * .5f - (truck || sport ? .028f : .044f);
+            axleX = W - shape.tyre * .5f - (truck || sport ? .021f : .032f);
             lip = truck ? .053f : rally ? .043f : .029f;
             arch = R + (truck ? .092f : rally ? .061f : model == 11 ? .054f : .043f - tune * .003f);
             noseSetback = truck || classic ? .142f : model == 4 ? .172f : exotic ? .384f : .283f;
@@ -148,9 +148,9 @@ namespace Kiyi
         {
             float forward = Unit(shape.cowl, noseZ, z);
             float aft = Unit(shape.back, tailZ, z);
-            float shoulder = shape.waist - .021f * z / L - shape.noseDrop * Square(forward) +
+            float shoulder = shape.waist - .021f * z / L - shape.noseDrop * Mix(Square(forward), Ease(forward), .76f) +
                              shape.tailRise * Ease(aft);
-            float flare = exotic ? .108f : sport ? .058f : truck ? .009f : .023f;
+            float flare = exotic ? .108f : sport ? .067f : truck ? .009f : .03f;
             return shoulder + Fender(z) * flare;
         }
 
@@ -180,10 +180,13 @@ namespace Kiyi
 
         Vector3 Top(float u, float z, float raise = 0)
         {
-            float ridge = Hump((Abs(u) - .694f) * 8) * Unit(shape.cowl - .07f, shape.cowl + .19f, z);
+            float progress = Unit(shape.cowl, noseZ, z);
+            float ridge = Hump((Abs(u) - Mix(.758f, sport ? .633f : .685f, progress)) * 6.5f)
+                          * Unit(shape.cowl - .07f, shape.cowl + .19f, z);
+            float recess = Hump((Abs(u) - .457f) * 5) * Ease(progress) * (sport ? .021f : .009f);
             float swell = (1 - u * u) * ((truck ? .033f : .054f) -
                             (sport && !rally ? .046f : .014f) * Fender(z));
-            return new Vector3(Beam(z) * Profile(1) * u, Hip(z) + swell + ridge * .023f + raise, z);
+            return new Vector3(Beam(z) * Profile(1) * u, Hip(z) + swell + ridge * (sport ? .038f : .026f) - recess + raise, z);
         }
 
         void BodySide()
@@ -274,7 +277,7 @@ namespace Kiyi
             // Both longitudinal edges share their samples with the fenders,
             // including the almost vertical portions of each wheel opening.
             // Every second fascia control point is also a deck control point.
-            int bands = far ? 6 : 16;
+            int bands = far ? 6 : 24;
             var slices = new List<float>(contour.Count) { start };
             foreach (Vector3 point in contour)
                 if (point.z > slices[slices.Count - 1] + .00001f) slices.Add(point.z);
@@ -286,7 +289,7 @@ namespace Kiyi
                 mesh.Line(Seal, up, .009f, 14, t =>
                 {
                     float z = Mix(shape.cowl - .006f, noseZ, t);
-                    return Top(Mix(.756f, sport ? .569f : .702f, t), z, .007f);
+                    return Top(Mix(.799f, sport ? .693f : .752f, t), z, .006f);
                 });
                 if (!wagon && model != 7 && model != 11)
                     mesh.Line(Seal, up, .009f, 9, t => Top(.765f, Mix(tailZ, shape.back, t), .006f));
@@ -300,7 +303,7 @@ namespace Kiyi
             float rear = tailZ + .066f;
             const float inner = .805f;
             Vector3 Low(float u, float z) => new Vector3(Top(u, z).x, shape.waist - .418f, z);
-            mesh.Grid(Coat, up, far ? 6 : 16, 1, (u, v) => Top(u * 2 - 1, Mix(tailZ, rear, v)));
+            mesh.Grid(Coat, up, far ? 6 : 24, 1, (u, v) => Top(u * 2 - 1, Mix(tailZ, rear, v)));
             mesh.Grid(Seal, up, 6, 3, (u, v) => Low((u * 2 - 1) * inner, Mix(rear, end, v)));
             mesh.Grid(Graphite, forward, 6, 1, (u, v) => Lerp(Low((u * 2 - 1) * inner, rear), Top((u * 2 - 1) * inner, rear), v));
             mesh.Grid(Seal, back, 6, 1, (u, v) => Lerp(Low((u * 2 - 1) * inner, end), Top((u * 2 - 1) * inner, end), v));

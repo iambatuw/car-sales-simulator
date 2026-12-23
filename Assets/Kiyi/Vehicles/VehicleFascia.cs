@@ -20,7 +20,15 @@ namespace Kiyi
             float toe = Square(Unit(.29f, 0, t)) * (truck ? .123f : .087f);
             float brow = Square(Unit(.81f, 1, t)) * (classic ? .027f : .057f);
             float z = L - radius * u2 * u2 - (toe + brow) * (1 - u2);
+            if (sign > 0 && !truck && !classic)
+            {
+                // Bumper cheeks flank the intake and turn inward beneath the lamps.
+                z += Hump((Abs(u) - .571f) * 5.1f) * Hump((t - .384f) * 2.29f) * (sport ? .054f : .027f);
+                z -= Hump((Abs(u) - .767f) * 5.2f) * Hump((t - .279f) * 4.25f) * .018f;
+            }
             float crown = Top(u, edge).y - Hip(edge);
+            if (sign > 0 && !truck && !classic && model != 4)
+                crown -= (1 - u2) * (sport ? .039f : .049f);
             return new Vector3(u * Beam(edge) * Profile(t), Mix(B, Hip(edge), t) + crown * Unit(.89f, 1, t),
                                sign * (z + lift));
         }
@@ -29,7 +37,7 @@ namespace Kiyi
         {
             var axis = forward * sign;
             float edge = EndZ(sign);
-            int sections = far ? 12 : 32;
+            int sections = far ? 12 : 48;
             float[] levels = far ? LoLevels : Levels;
             mesh.Grid(Coat, axis, sections, levels.Length - 1,
                 (u, v) => Face(sign, 2 * u - 1, CurveSample(levels, v)));
@@ -46,6 +54,16 @@ namespace Kiyi
             mesh.Grid(Soot, down, sections, 1, (u, v) =>
                 Lerp(Side(edge, 0) - right * (2 - 2 * u) * Side(edge, 0).x, Face(sign, u * 2 - 1, 0), v));
 
+            if (sign > 0 && !far && !truck && !classic && model != 4)
+            {
+                float cut = sport ? .693f : .752f;
+                mesh.Line(Seal, up + forward, .008f, 30, t =>
+                {
+                    float x = cut * (2 * t - 1);
+                    float v = .86f * (1 - Square(x / cut));
+                    return Lerp(Top(x, edge), Face(1, x, 1), v) + up * (.006f + .016f * (1 - x * x) * v * (1 - v));
+                });
+            }
             if (sign > 0) Nose();
             else Tail();
         }
@@ -74,7 +92,7 @@ namespace Kiyi
         void Grille(float x, float low, float high, float taper, bool vertical, Enamel rim, int bars)
         {
             Panel(1, rim, -x, x, low, high, .009f, taper, 0, .037f);
-            Panel(1, Soot, -x + .027f, x - .027f, low + .03f, high - .025f, .017f, taper, 0, .023f);
+            Panel(1, model == 2 || rally ? Honeycomb : Soot, -x + .027f, x - .027f, low + .03f, high - .025f, .017f, taper, 0, .023f);
             if (far) return;
             if (vertical)
             {
@@ -168,7 +186,7 @@ namespace Kiyi
             {
                 float span = sport ? .579f : .516f;
                 Panel(1, Graphite, -span, span, .112f, .451f, .008f, .109f, 0, .041f);
-                Panel(1, Soot, -span + .033f, span - .033f, .153f, .419f, .016f, .109f, 0, .038f);
+                Panel(1, Honeycomb, -span + .033f, span - .033f, .153f, .419f, .016f, .109f, 0, .038f);
                 if (!far)
                     for (int i = 0; i < 4; i++)
                     {
@@ -179,14 +197,28 @@ namespace Kiyi
             switch (model)
             {
                 case 0:
-                    Grille(.397f, .562f, .76f, -.058f, false, Piano, 2);
+                    Grille(.422f, .571f, .774f, -.056f, false, Piano, 2);
+                    Stripe(1, Silver, -.466f, .466f, .749f, .749f, .031f, .015f);
                     break;
                 case 1:
                 case 9:
                     Grille(.393f, .486f, .803f, -.081f, false, Silver, 4);
                     break;
                 case 2:
-                    Grille(.379f, .496f, .714f, -.103f, false, Graphite, 2);
+                    Grille(.385f, .496f, .738f, -.088f, false, Piano, 0);
+                    if (!far)
+                    {
+                        // Projecting splitter with a returned underside.
+                        Vector3 Blade(float u, float v)
+                        {
+                            float x = 2 * u - 1;
+                            return Face(1, x, .061f, .012f + v * (.069f + .063f * Square(x))) +
+                                   up * (.028f * Hump((Abs(x) - .78f) * 4));
+                        }
+                        mesh.Grid(Carbon, up, 32, 1, Blade);
+                        mesh.Grid(Piano, forward, 32, 1, (u, v) => Blade(u, 1) - up * (.027f * v));
+                        mesh.Grid(Seal, down, 32, 1, (u, v) => Blade(u, v) - up * .027f);
+                    }
                     break;
                 case 3:
                     Grille(.474f, .389f, .88f, 0, true, Graphite, 3);
@@ -257,9 +289,30 @@ namespace Kiyi
                 if (!far) Projector(1, .701f, .667f, .073f, Ice, .03f, false);
                 return;
             }
+            if (model == 2)
+            {
+                Panel(1, Piano, .559f, .922f, .586f, .814f, .015f, -.061f, .125f, .014f);
+                if (!far)
+                {
+                    Panel(1, Smoke, .599f, .896f, .612f, .78f, .026f, -.05f, .126f, .011f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = .627f + .093f * i;
+                        float y = .666f + .029f * i;
+                        Panel(1, Nickel, x, x + .073f, y, y + .101f, .036f, .002f, .016f, .006f);
+                        Panel(1, Lens, x + .007f, x + .066f, y + .014f, y + .089f, .041f, 0, .016f);
+                        Stripe(1, Ice, x + .011f, x + .061f, y + .061f, y + .076f, .047f, .016f);
+                    }
+                    Stripe(1, Turn, .916f, .95f, .765f, .89f, .041f, .014f);
+                }
+                Stripe(1, Ice, .507f, .951f, .794f, .918f, .044f, .021f);
+                Stripe(1, Ice, .506f, .587f, .794f, .612f, .044f, .019f);
+                Stripe(1, Ice, .587f, .732f, .612f, .662f, .044f, .012f);
+                return;
+            }
             float inner = exotic ? .52f : model == 0 ? .489f : model == 5 ? .462f : .477f;
-            float low = exotic ? .622f : model == 0 ? .543f : model == 11 ? .688f : .606f;
-            float high = exotic ? .766f : model == 11 ? .807f : .803f;
+            float low = exotic ? .622f : model == 0 ? .502f : model == 11 ? .688f : .606f;
+            float high = exotic ? .766f : model == 11 ? .807f : model == 0 ? .842f : .803f;
             float rise = sport ? .131f : model == 0 ? .096f : .057f;
             float slant = sport ? -.059f : -.038f;
             Panel(1, Piano, inner + .051f, .934f, low, high, .012f, slant, rise, .01f);
@@ -279,14 +332,19 @@ namespace Kiyi
                 else
                 {
                     float yc = (low + high) * .5f;
-                    Projector(1, .701f, yc + rise * .39f, model == 0 ? .063f : .047f, Ice, .034f, false);
+                    Projector(1, .701f, yc + rise * .39f, model == 0 ? .072f : .047f, Ice, .034f, false);
                     Projector(1, .827f, yc + rise * .691f, .037f, Ice, .036f, false);
                 }
                 Stripe(1, Turn, .926f, .953f, low + rise + .065f, high + rise - .025f, .029f, .015f);
             }
             float strip = high - .018f;
             Stripe(1, Ice, inner + .02f, .932f, strip, strip + rise * .931f, .041f, exotic ? .017f : .016f);
-            if (model == 2 || model == 9 || luxury || rally)
+            if (model == 0)
+            {
+                Stripe(1, Ice, .509f, .568f, strip, .546f, .044f, .017f);
+                Stripe(1, Nickel, .568f, .881f, .546f, .623f, .043f, .012f);
+            }
+            if (model == 9 || luxury || rally)
                 Stripe(1, Ice, inner + .017f, inner + .087f, strip, low + .047f, .042f, .015f);
             if (exotic || model == 5)
                 Stripe(1, Ice, .615f, .917f, low + .051f, low + rise + .021f, .04f, .013f);
@@ -306,7 +364,7 @@ namespace Kiyi
             float rake = exotic ? .067f : .027f;
             float slope = exotic ? .057f : .02f;
             Panel(1, model == 5 ? Nickel : Graphite, a, .926f, bottom, top, .014f, rake, slope, .014f);
-            Panel(1, Soot, a + .029f, .897f, bottom + .032f, top - .025f, .022f, rake, slope, .009f);
+            Panel(1, sport ? Honeycomb : Soot, a + .029f, .897f, bottom + .032f, top - .025f, .022f, rake, slope, .009f);
             if (far) return;
             if (sport || luxury)
             {

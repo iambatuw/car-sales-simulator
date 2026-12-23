@@ -11,11 +11,11 @@ namespace Kiyi
     {
         static Material night;
 
-        public static void Build(Transform parent)
+        public static void Build(Transform parent,Grove grove)
         {
             var town = new GameObject("Kıyıkent");
             town.transform.SetParent(parent, false);
-            new Builder(town.AddComponent<TownResources>()).Generate();
+            new Builder(town.AddComponent<TownResources>(),grove).Generate();
             SetNight(0f);
         }
 
@@ -47,6 +47,7 @@ namespace Kiyi
         sealed partial class Builder
         {
             readonly TownResources owner;
+            readonly Grove grove;
             readonly Material surface;
             readonly Batch b = new Batch(32768);   // silhouette, broad colours, shadows
             readonly Batch d = new Batch(32768);   // near trim, furniture and other fine details
@@ -55,9 +56,10 @@ namespace Kiyi
             GameObject block;
             int cx, cz;
 
-            public Builder(TownResources owner)
+            public Builder(TownResources owner,Grove grove)
             {
                 this.owner = owner;
+                this.grove = grove;
                 surface = Material("KiyiColor", "Kireç ve kiremit");
                 surface.SetFloat("_Smoothness", .18f);
                 night = Material("KiyiColor", "Akşam ışıkları");

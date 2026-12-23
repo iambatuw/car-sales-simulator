@@ -7,7 +7,6 @@ namespace Kiyi
         sealed partial class Builder
         {
             static readonly int[] Crowns = { Leaf, Myrtle, 0x6BA954, 0x389868, 0x8DB95C, 0x5C9D67 };
-            static readonly int[] Fronds = { 0x419665, 0x6EAB4F, 0x68B174, 0x31835D, 0x408C4B };
 
             void StreetFurniture()
             {
@@ -60,86 +59,28 @@ namespace Kiyi
                 }
             }
 
+            // Preserve the original random stream so replacing a model never rearranges later blocks.
+            void ConsumeLayout(int samples)
+            {
+                for(int j=0;j<samples;j++) rng.NextDouble();
+            }
+
             void Tree(float x, float z, float size, bool cypress = false)
             {
-                Solid(x, 1.44f, z, .56f * size, 2.9f, .56f * size);
-                var root = V(x, 0, z);
-                var fork = root + V(.12f, 2.62f, .083f) * size;
-                b.Rod(root, fork, .342f * size, .164f * size, Mix(Timber, Iron, 53), 7);
-                int color = Pick(Crowns);
-                if (cypress)
-                {
-                    Crown(root + Up * (4.03f * size), 1.22f * size, 3.84f * size, 1.18f * size, Mix(color, Pine, 70), b);
-                    Crown(root + Up * (6.21f * size), .79f * size, 3.08f * size, .88f * size, Mix(color, Pine, 59), b);
-                    return;
-                }
-                float phase = Range(0, Tau);
-                for (int i = 0; i < 3; i++)
-                {
-                    var offset = Radial(phase + Tau * i / 3, size * Range(.9f, 1.52f));
-                    var branch = fork + offset + Up * (Range(1.3f, 1.99f) * size);
-                    b.Rod(fork - Up * .25f, branch, .162f * size, .073f * size, Mix(Timber, Iron, 44));
-                    Crown(branch, 1.79f * size, 1.54f * size, 1.77f * size, Mix(color, Pick(Crowns), 22), b);
-                }
-                Crown(fork + Up * (2.94f * size), 2.23f * size, 1.85f * size, 2.26f * size, color, b);
+                Solid(x,1.44f,z,.56f*size,2.9f,.56f*size);
+                var p=b.Point(V(x,0,z));
+                var type=cypress?Plant.Cypress:Mathf.Sin(p.x*4.17f+p.z*8.5f)>.54f?Plant.Judas:Plant.Olive;
+                grove.Place(block.transform,type,p,size);
+                // A crown previously consumed one phase, eight triples and seven pairs.
+                const int crown=1+8*3+7*2;
+                ConsumeLayout(cypress ? 1+2*crown : 2+3*3+4*crown);
             }
 
             void Palm(float x, float z, float h, float size)
             {
-                Solid(x, 1.74f, z, .44f * size, 3.49f, .44f * size);
-                float lean = Range(-.64f, .64f);
-                var foot = V(x, 0, z);
-                var mid = V(x + lean * .32f, h * .58f, z - .11f);
-                var head = V(x + lean, h, z + Range(-.48f, .32f));
-                int bark = Mix(Timber, Iron, 33);
-                b.Rod(foot, mid, .257f * size, .175f * size, bark, 7);
-                b.Rod(mid, head, .175f * size, .21f * size, Mix(bark, Limestone, 24), 7);
-                b.Rod(head - Up * .63f, head + Up * .17f, .213f * size, .42f * size, Mix(Timber, Pine, 31), 7);
-                for (int i = 1; i <= 8; i++)
-                {
-                    var p = Vector3.Lerp(foot, mid, i * .112f);
-                    float r = (.278f - .0085f * i) * size;
-                    d.Rod(p, p + Up * .06f, r, r * .97f, Mix(bark, Cream, 33), 7);
-                }
-
-                float phase = Range(0, Tau);
-                for (int i = 0; i < 12; i++)
-                {
-                    bool high = (i & 1) != 0;
-                    var dir = Radial(phase + Tau * i / 12 + Range(-.075f, .075f), 1);
-                    var lateral = V(-dir.z, 0, dir.x);
-                    float length = size * (high ? Range(2.24f, 2.82f) : Range(2.58f, 3.72f));
-                    float lift = size * (high ? Range(1.22f, 2.1f) : Range(.37f, .92f));
-                    float fall = size * (high ? Range(.58f, 1.4f) : Range(1.41f, 2.17f));
-                    int leaf = Pick(Fronds);
-                    int shade = Mix(leaf, Pine, 42);
-                    var center = head;
-                    var left = head - lateral * .062f;
-                    var right = head + lateral * .062f;
-                    for (int j = 1; j <= 3; j++)
-                    {
-                        float t = j / 3f;
-                        float y = lift * (2 * t - t * t) - fall * t * t * t;
-                        var p = head + dir * (length * t) + Up * y;
-                        float width = (j == 3 ? .018f : j == 2 ? .38f : .46f) * size;
-                        var r = p + lateral * width - Up * (width * .61f);
-                        var l = p - lateral * width - Up * (width * .61f);
-                        // The underside stays green when viewed from a car below the crown.
-                        b.Quad(left, l, p, center, leaf, shade);
-                        b.Quad(center, p, r, right, Mix(leaf, Lime, 32), leaf);
-                        b.Quad(center, p, l, left, shade, leaf);
-                        b.Quad(right, r, p, center, leaf, shade);
-                        if (j < 3)
-                        {
-                            var spike = dir * (length * .191f) - Up * .19f;
-                            d.Tri(l, l + spike - lateral * .137f, p, shade);
-                            d.Tri(p, r + spike + lateral * .137f, r, leaf);
-                        }
-                        center = p;
-                        left = l;
-                        right = r;
-                    }
-                }
+                Solid(x,1.74f,z,.44f*size,3.49f,.44f*size);
+                grove.Place(block.transform,Plant.Palm,b.Point(V(x,0,z)),size,h/(6*size));
+                ConsumeLayout(3+12*5);
             }
 
             void StreetLamp(float x, float z)

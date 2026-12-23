@@ -94,7 +94,7 @@ namespace Kiyi
             mesh.Line(Smoke, right, .018f, horizontal, u => Window(u, Header - .044f, .004f));
         }
 
-        float ScreenBow(int sign, float v) => sign * Mix(truck ? .056f : .117f, truck ? .035f : .058f, v);
+        float ScreenBow(int sign, float v) => sign * Mix(truck ? .056f : .135f, truck ? .035f : .081f, v);
 
         Vector3 Screen(int sign, float u, float v, float lift = 0)
         {
@@ -135,7 +135,7 @@ namespace Kiyi
                     mesh.Mirror(start);
                 }
                 Area(0, low, 1, Piano);
-                Area(low, high, far ? 2 : 7, sign < 0 ? Smoke : Tint);
+                Area(low, high, far ? 2 : 7, sign < 0 ? Smoke : Laminated);
                 Area(high, 1, 1, Coat);
                 if (far) continue;
                 foreach (float v in new[] { low, high })
@@ -151,7 +151,7 @@ namespace Kiyi
                 if (sign > 0)
                 {
                     mesh.Grid(Smoke, normal, n, 1, (u, v) =>
-                        Screen(sign, (2 * u - 1) * windscreen, high - .099f * v, .003f));
+                        Screen(sign, (2 * u - 1) * windscreen, high - .067f * v, .003f));
                     foreach (int i in new[] { -1, 0 })
                     {
                         mesh.Line(Seal, normal, .016f, 7, t =>
@@ -159,7 +159,9 @@ namespace Kiyi
                         mesh.Dash(Graphite, normal, .018f, Screen(1, i * .753f + .599f, .052f, .008f),
                             Screen(1, i * .753f + .285f, .124f, .013f));
                     }
-                    mesh.Grid(Piano, normal, 4, 2, (u, v) => Screen(1, (u - .5f) * .226f, .805f + .101f * v, .008f));
+                    mesh.Grid(Piano, normal, 4, 2, (u, v) => Screen(1, (u - .5f) * .084f, .757f + .152f * v, .008f));
+                    mesh.Grid(Seal, normal, 6, 3, (u, v) =>
+                        Screen(1, (u - .5f) * (.326f - .026f * Square(2 * v - 1)), .712f + .091f * v, .012f));
                 }
                 else if (!classic)
                 {

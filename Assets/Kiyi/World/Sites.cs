@@ -9,15 +9,18 @@ namespace Kiyi
     {
         const string Wood="C98A55", DarkWood="8C523C", Steel="869FAB", Sky="72D5EB", Lawn="63AD73";
         readonly Transform world;
+        readonly Grove grove;
+        Transform planting;
         readonly Material[] palette;
         readonly Transform[] plots = new Transform[9];
         readonly List<Transform> brushes = new List<Transform>();
         readonly Pennants[] pennants = new Pennants[3];
         float breeze;
         Structures s;
-        public Sites(Transform world,Business game)
+        public Sites(Transform world,Business game,Grove grove)
         {
             this.world=world;
+            this.grove=grove;
             var shader=Resources.Load<Shader>("KiyiColor");
             var glass=Resources.Load<Shader>("KiyiGlass");
             palette = new [] {
@@ -46,7 +49,7 @@ namespace Kiyi
         {
             foreach(var mat in palette) Object.Destroy(mat);
             foreach(var plot in plots)
-                if(plot) foreach(var f in plot.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(f.sharedMesh);
+                if(plot) foreach(var f in plot.GetComponentsInChildren<MeshFilter>(true)) if(!grove.Owns(f.sharedMesh)) Object.Destroy(f.sharedMesh);
         }
 
         public void SetNight(float night)
@@ -68,12 +71,13 @@ namespace Kiyi
             {
                 var old=plots[index].gameObject;
                 old.SetActive(false);
-                foreach(var f in old.GetComponentsInChildren<MeshFilter>(true)) Object.Destroy(f.sharedMesh);
+                foreach(var f in old.GetComponentsInChildren<MeshFilter>(true)) if(!grove.Owns(f.sharedMesh)) Object.Destroy(f.sharedMesh);
                 Object.Destroy(old);
             }
             var t=plots[index]=new GameObject(TownMap.Places[index]).transform;
             t.SetParent(world,false);
             t.position=TownMap.Centre(index);
+            planting=t;
             s=new Structures(t,palette);
             if(index<3)
             {
@@ -85,6 +89,14 @@ namespace Kiyi
             else if(index==TownMap.Race) Race();
             else Workshop(index==TownMap.Wash,t);
             s.Finish();
+            if(index<3)
+            {
+                var lighting=new MaterialPropertyBlock();
+                lighting.SetVector("_Interior",new Vector4(t.position.x,t.position.z,9+index*2.95f,14+index*1.5f));
+                foreach(Transform part in t)
+                    if(part.TryGetComponent<MeshRenderer>(out var renderer))
+                        renderer.SetPropertyBlock(lighting);
+            }
             s=null;
         }
 
@@ -141,13 +153,8 @@ namespace Kiyi
             s.Box(x,.48f,z,2.55f,.08f,.88f,Ivory);
             s.Box(x,.525f,z,2.41f,.025f,.76f,DarkWood);
             s.Box(x,.171f,z-.42f,2.44f,.04f,.042f,trim,false,Lit);
-            for(int j=0;j<14;j++)
-            {
-                var p=new Vector3(x-1.06f+.16f*j,.51f,z+.14f*Mathf.Cos(j*2.7f));
-                var tip=p+Vector3.up*(.31f+.13f*Mathf.Sin(j*4.2f));
-                s.Rod(p,tip,.18f,j%2==0?Jade:Lawn,6,.09f);
-                s.Rod(tip-Vector3.up*.09f,tip+Vector3.up*.085f,.046f,j%3==0?Gold:Sun,6,.126f);
-            }
+            for(int j=0;j<4;j++)
+                grove.Place(planting,j%3==0?Plant.Amber:Plant.Rose,new Vector3(x-.9f+.60f*j,.52f,z),.82f+.12f*(j%2));
         }
 
         // Both swags share a single dynamic mesh. The cord stays pinned, while
@@ -235,32 +242,12 @@ namespace Kiyi
             Vector3 pos=new Vector3(x,.045f,z);
             s.Rod(pos,pos+Vector3.up*(.55f*scale),.28f*scale,"E4E6DA",8,.38f*scale);
             s.Rod(pos+Vector3.up*.55f*scale,pos+Vector3.up*.61f*scale,.38f*scale,Wood,10);
-            for(int j=0;j<10;j++)
-            {
-                float a=j*2.4f;
-                float height=1.0f+j*.087f;
-                var leaf=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*(.4f-j*.018f);
-                Vector3 bend=pos+(leaf*.56f+Vector3.up*(height*.86f))*scale;
-                string col=j%3==0?"67B966":j%3==1?Jade:"448456";
-                s.Rod(pos+Vector3.up*.6f*scale,bend,.046f*scale,col,5,.115f*scale);
-                s.Rod(bend,pos+(leaf*1.55f+Vector3.up*height)*scale,.115f*scale,col,5,.006f);
-            }
+            grove.Place(planting,Plant.Agave,pos+Vector3.up*.58f*scale,scale);
         }
 
         void Palm(float x,float z,float scale)
         {
-            Vector3 start=new Vector3(x,.04f,z), peak=start+new Vector3(.45f,5.2f,.36f)*scale;
-            s.Rod(start,peak,.23f*scale,"8F6850",9,.135f*scale);
-            for(int i=0;i<11;i++)
-            {
-                float a=i*2.4f;
-                var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
-                var bend=peak+(dir*1.34f+Vector3.up*(.42f+i*.082f))*scale;
-                var tip=peak+(dir*(3-i*.071f)+Vector3.up*(i*.22f-1.22f))*scale;
-                var col=i%3==0 ? "56B16D" : i%3==1 ? "259368" : "217655";
-                s.Rod(peak,bend,.095f*scale,col,5,.36f*scale);
-                s.Rod(bend,tip,.36f*scale,col,5,.02f);
-            }
+            grove.Place(planting,Plant.Palm,new Vector3(x,.04f,z),scale);
         }
 
         void Gardens()
@@ -270,12 +257,15 @@ namespace Kiyi
                 float x=20.5f*i;
                 s.Box(x,.19f,1.4f,2.4f,.34f,32,Ivory,true);
                 s.Box(x,.39f,1.4f,2.1f,.12f,31.8f,Lawn);
-                for(int j=0;j<4;j++) Palm(x,-12+j*9,.87f+.17f*(j%2));
-                for(int j=0;j<23;j++)
+                for(int j=0;j<4;j++)
                 {
-                    var a=new Vector3(x+.54f*Mathf.Sin(4.8f*j),.42f,-14+j*1.37f);
-                    s.Rod(a,a+Vector3.up*.43f,.56f,j%3==1?"74B659":Jade,7,.4f);
-                    s.Rod(a+Vector3.up*.4f,a+Vector3.up*.68f,.32f,j%3==1?"FF7A82":"F6C765",6,.1f);
+                    var kind=j==1?(i==1?Plant.Judas:Plant.Olive):Plant.Palm;
+                    grove.Place(planting,kind,new Vector3(x,.42f,-12+j*9),j==1?.87f:.93f+.14f*(j%2));
+                }
+                for(int j=0;j<27;j++)
+                {
+                    var a=new Vector3(x+.40f*Mathf.Sin(4.8f*j),.445f,-14+j*1.17f);
+                    grove.Place(planting,j%5==2?Plant.Agave:j%4<2?Plant.Rose:Plant.Amber,a,1.18f+.13f*Mathf.Sin(j*3.6f));
                 }
             }
         }

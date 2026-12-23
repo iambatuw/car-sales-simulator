@@ -14,6 +14,7 @@ namespace Kiyi
         GameStore store;
         Transform city;
         Terrace terrace;
+        Grove grove;
         Seabirds birds;
         static readonly Vector3 Eye = new Vector3(0,1.69f,0);
         float atmosphere;
@@ -34,10 +35,11 @@ namespace Kiyi
             var plane=ground.AddComponent<BoxCollider>();
             plane.size=new Vector3(440,.2f,440);
             plane.center=new Vector3(0,-.1f,0);
-            CityArt.Build(city);
+            grove=new Grove();
+            CityArt.Build(city,grove);
             terrace=new Terrace(city);
             birds=new Seabirds(city);
-            Sites=new Sites(city,Game);
+            Sites=new Sites(city,Game,grove);
             View=new GameObject("Main Camera").AddComponent<Camera>();
             View.gameObject.tag="MainCamera";
             View.gameObject.AddComponent<AudioListener>();
@@ -76,6 +78,7 @@ namespace Kiyi
             terrace?.Dispose();
             Sun?.Dispose();
             Sites?.Dispose();
+            grove?.Dispose();
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
         }

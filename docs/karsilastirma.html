@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kıyı • Şehir turu</title>
+<style>
+body{background:#082029;color:#fff;font:16px system-ui;margin:4vw auto;width:min(94%,1280px)}
+h1{margin-bottom:.35em}button{background:#163944;color:white;border:none;padding:12px 18px;border-radius:24px;font:inherit;cursor:pointer;margin:4px}
+button[aria-pressed=true]{background:#6de8c8;color:#082029}
+figure{position:relative;margin:18px 0 0;aspect-ratio:16/9;overflow:hidden;border-radius:14px}
+img,input,figure:after{position:absolute;inset:0;width:100%;height:100%}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+figure:after{content:'';left:var(--x);width:2px;background:white;pointer-events:none}
+input{opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+figure:focus-within{outline:3px solid #6de8c8}
+footer{display:flex;justify-content:space-between;gap:1rem;padding:12px 0;text-align:center}
+</style>
+<h1>Kıyı Oto Galeri</h1><nav></nav>
+<figure style="--x:40%"><img id="now" alt="Yeni sürüm"><img id="old" alt="Önceki sürüm"><input type="range" value="40" aria-label="Önceki görüntünün yüzdesi"></figure>
+<footer><strong>Önce</strong>Görüntüyü karşılaştırmak için çizgiyi sürükle veya yön tuşlarını kullan.<strong>Sonra</strong></footer>
+<script>
+const find=s=>document.querySelector(s);
+for(const [file,label] of Object.entries({cadde:'Cadde',ofis:'Ofis',araba:'Spor otomobil',bahce:'Bahçe'})){
+ const b=document.createElement('button');
+ b.textContent=label;
+ b.onclick=()=>{
+  for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',other===b);
+  find('#now').src='gorseller/'+file+'.png';
+  find('#old').src='gorseller/'+file+'-once.png';
+ };
+ find('nav').append(b);
+}
+find('input').oninput=e=>find('figure').style.setProperty('--x',e.target.value+'%');
+find('button').click();
+</script></html>

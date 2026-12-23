@@ -49,6 +49,10 @@ Windows kayıt konumu `%USERPROFILE%\AppData\LocalLow\Kiyikent\Kiyi Oto Galeri\K
 
 ## Geliştirme
 
+- [Önce ve sonra](docs/karsilastirma.html) sayfasını yerel tarayıcıda aç. Cadde, ofis, spor otomobil ve bahçe için aynı açılardan alınan görüntüleri kaydırarak karşılaştır. Sayfa yanındaki `gorseller` klasörünü kullanır.
+- [Galeri ve araçlar](docs/modeller/Kiyi-Galeri.blend) Unity’deki tanıtım sahnesinden Blender’a aktarıldı. Katı görünümde renk kaynağı olarak Vertex kullan. Bu dosya düzenlenebilir bir kopyadır. Oyundaki geometri `World`, `Vehicles` ve `Town` altındaki C# kodundan üretilir. Blender’daki değişiklikler kendiliğinden oyuna aktarılmaz.
+- [Fidanlık](docs/modeller/Kiyi-Fidanlik.blend) yedi bitki modelini içerir. Oyunun yakın ve uzak modellerini üretmek için Blender Python ortamında `OUTPUT_PATH` değerini `Assets/Kiyi/Resources/Grove.bytes` dosyasının tam yoluna ayarla ve `Tools/Models/grove.py` çalıştır.
+
 - Oyun kuralları `Assets/Kiyi/Core`, etkileşimler `Play`, arayüz `Interface`, şehir ve sanat varlıkları `Town`, `World`, `Vehicles` ve `People` altında.
 - Test Runner içinde EditMode / **Kiyi.Tests** çalıştır. Unity CLI karşılığı `unity command test run --mode editor --filter-type assembly --filter Kiyi.Tests --result-only`.
 - [Çevrimdışı kod haritasını](docs/kod-haritasi.html) indirip tarayıcıda aç. Yeniden üretmek için `uv run --no-project --with graphifyy==0.9.132 python -X utf8 Tools/Graph/build.py`. Tahmini çağrıları arayüzde gizleyebilirsin.
