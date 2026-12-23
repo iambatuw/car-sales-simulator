@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Kıyıkent • Kod haritası</title>
+<style>
+:root{color-scheme:dark;--bg:#091a28;--line:#264255;--fg:#f4f9fd;--dim:#aac5d5;--mint:#58ecd3;--orange:#ffc17f}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);font:15px/1.5 system-ui,sans-serif;background:var(--bg)}
+button,input,select{color:inherit;font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px 12px;background:#132d41}
+button,select,summary,label{cursor:pointer}button:hover,button.active,summary:hover{color:var(--mint);background:#174255}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint)}
+header,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid var(--line);padding:20px 3vw;background:#102539}
+h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.5px}h2{font-size:25px;overflow-wrap:anywhere}h3{font-size:16px}
+small,p,summary,footer{color:var(--dim)}small{font-size:13px}.brand{display:flex;gap:4px;transform:skew(-18deg);margin-inline:4px 10px}.brand i{height:27px;width:7px;background:var(--mint)}.brand i:last-child{background:#ff875c}
+#stats{margin-left:auto;display:flex;gap:2vw;color:var(--dim);flex-wrap:wrap}strong{color:var(--mint);font-size:18px}
+main{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1620px;margin:auto;padding:23px 3vw;gap:26px}
+aside{position:sticky;top:18px;height:calc(100vh - 126px);overflow:auto;padding-right:12px;scrollbar-width:thin}
+input{width:100%;margin:0 0 14px}details{border-top:1px solid var(--line);padding:5px 0}summary{padding:8px 3px;font-weight:600}
+summary span{float:right;font-weight:400}aside button,.grid button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}
+aside button{border:none;background:transparent;font-size:14px;padding:7px 8px}aside small,.grid small{display:block}
+nav{margin-bottom:18px;font-size:14px;gap:7px}nav label{margin-left:auto;display:flex;align-items:center;gap:7px}input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint);margin:0}
+#subtitle{margin:5px 0 15px}#diagram{border:1px solid var(--line);background:radial-gradient(ellipse at center,#16384b,#0b1f30);border-radius:14px;padding:6px}
+svg{width:100%;max-height:57vh;display:block}svg text{fill:var(--fg);font-weight:650}svg .meta{fill:#b5cfdf;font-size:13px;font-weight:400}
+g[role]{cursor:pointer}g[role]:hover rect,g[role]:focus rect{fill:#255671;stroke:white;stroke-width:2}
+.legend{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;color:var(--dim);padding:7px;font-size:13px}
+.legend b{color:var(--mint)}.legend b:last-child,.guess{color:var(--orange)}
+section h3{margin:22px 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:7px}.grid button{font-size:14px}
+footer{font-size:13px;margin-top:26px;padding:16px 0;border-top:1px solid var(--line)}
+@media(max-width:870px){main{grid-template-columns:1fr}aside{position:static;max-height:204px}#stats,nav label{margin:0}#diagram{overflow:auto}svg{min-width:660px;max-height:none}header{padding:13px}h1{font-size:21px}}
+</style>
+<header><span class="brand"><i></i><i></i><i></i></span><h1>Kıyıkent · Kod haritası</h1><div id="stats"></div></header>
+<main><aside><input type="search" id="query" aria-label="Dosya veya sembol ara" placeholder="Dosya veya sembol ara"><div id="tree"></div></aside>
+<article><nav><button id="home">Genel görünüm</button><button id="back">← Geri</button>
+<label><input id="infer" type="checkbox" checked>Tahminleri göster</label>
+<select aria-label="Bağlantı türü" id="kind"><option value="all">Tüm bağlantılar</option><option value="1">Çağrılar</option><option value="0">Başvurular</option></select></nav>
+<h2 id="heading"></h2><p id="subtitle"></p><div id="diagram"></div><section id="details"></section>
+<footer id="foot"></footer></article></main>
+<script>
+"use strict";
+const {files,nodes,links,version}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const group=files.map(x=>x.split('/')[0]), folders=[...new Set(group)];
+const leaf=i=>files[i].split('/').pop(),loc=i=>files[nodes[i][0]]+' · satır '+nodes[i][1];
+const labels={Core:'İşletme',Play:'Oynanış',Interface:'Arayüz',Tests:'Testler',Vehicles:'Araçlar',People:'Karakterler',World:'Dünya',Town:'Şehir',Effects:'Efektler',Audio:'Ses'};
+const colors=['#6eebce','#f5c071','#7bd1fc','#fea88b','#d8abff','#a5e690','#ff99bc','#84bfff','#d1d67b','#8ae7ed'];
+const color=i=>colors[i%colors.length],symbol=i=>nodes[i][2];
+const button=(id,text,hint='',cls='')=>'<button data-id="'+id+'" class="'+cls+'">'+safe(text)+(hint?'<small>'+safe(hint)+'</small>':'')+'</button>';
+const folderOf=i=>folders.indexOf(group[i]);
+let current='home',trail=[];
+const isFile=i=>current==='f'+i||current[0]==='s'&&nodes[+current.slice(1)][0]===i;
+const byLine=(a,b)=>nodes[a][1]-nodes[b][1];
+const filesIn=i=>files.map((_,f)=>f).filter(f=>folderOf(f)===i);
+const symbolsIn=f=>nodes.map((_,i)=>i).filter(i=>nodes[i][0]===f).sort(byLine);
+const normalize=s=>s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function tree(){
+ const q=normalize($('query').value.trim());
+ if(q){
+  const results=[];
+  files.forEach((path,i)=>{if(normalize(path).includes(q))results.push(button('f'+i,leaf(i),group[i]))});
+  nodes.forEach((n,i)=>{if(normalize(n[2]).includes(q))results.push(button('s'+i,n[2],loc(i)))});
+  $('tree').innerHTML='<small>'+results.length+' sonuç</small>'+results.join('');return;
+ }
+ $('tree').innerHTML=folders.map((name,i)=>{
+  const fs=filesIn(i),open=current==='g'+i||fs.some(isFile);
+  return '<details '+(open?'open':'')+'><summary>'+safe(name)+'<span>'+fs.length+'</span></summary>'+
+    button('g'+i,'Klasör bağlantıları')+fs.map(f=>button('f'+f,leaf(f),'',isFile(f)?'active':'')).join('')+'</details>';
+ }).join('');
+}
+const mint='#58ecd3',gold='#ffc17f';
+function card(id,x,y,name,hint,tint,w=168){
+ const limit=Math.floor(w/8.6),text=name.length>limit?name.slice(0,limit-1)+'…':name;
+ return '<g transform="translate('+x+' '+y+')" tabindex="0" role="button" data-id="'+id+'"><title>'+safe(name)+'</title>'+
+ '<rect x="'+(-w/2)+'" y="-29" rx="9" width="'+w+'" height="58" fill="#102b40" stroke="'+tint+'"/>'+
+ '<text text-anchor="middle" y="-2">'+safe(text)+'</text><text text-anchor="middle" y="17" class="meta">'+safe(hint)+'</text></g>';
+}
+function grid(title,buttons){
+ return buttons.length?'<h3>'+safe(title)+' · '+buttons.length+'</h3><div class="grid">'+buttons.join('')+'</div>':'';
+}
+function render(){
+ tree();
+ const filtered=links.filter(e=>($('infer').checked||!e[3])&&($('kind').value==='all'||+$('kind').value===e[2]));
+ const mode=current[0],index=+current.slice(1);
+ $('back').disabled=!trail.length;
+ let title,desc,details='',paths='',cards='',height=510;
+ if(mode==='h'){
+  title='Assets/Kiyi';
+  desc='Bir klasör seçerek dosyalara ve sembollere in. Çizgi kalınlığı klasörler arasındaki bağlantı sayısını gösterir.';
+  const pos=folders.map((_,i)=>[480+351*Math.cos(Math.PI*2*i/folders.length),255+215*Math.sin(Math.PI*2*i/folders.length)]);
+  const edges=new Map();
+  for(const [a,b,,guess] of filtered){
+   const l=folderOf(nodes[a][0]),r=folderOf(nodes[b][0]);
+   if(l===r)continue;
+   const key=[Math.min(l,r),Math.max(l,r)].join('/');
+   if(!edges.has(key))edges.set(key,[l,r,0,0]);
+   edges.get(key)[guess+2]++;
+  }
+  for(const [a,b,d,g] of edges.values()){
+   paths+='<path d="M'+pos[a]+' L'+pos[b]+'" fill="none" stroke="'+(d?mint:gold)+'" opacity=".43" stroke-width="'+(.7+Math.log2(1+d+g)*.62)+'" stroke-dasharray="'+(d?'none':'6 5')+'"><title>'+d+' doğrudan, '+g+' tahmini</title></path>';
+  }
+  folders.forEach((name,i)=>cards+=card('g'+i,...pos[i],name,(labels[name]||'C#')+' · '+filesIn(i).length,color(i),162));
+  cards+='<rect x="375" y="214" width="210" height="82" rx="15" fill="#0a2132"/><text x="480" y="250" text-anchor="middle" font-size="26">Kıyıkent</text><text x="480" y="275" text-anchor="middle" class="meta">'+edges.size+' klasör çifti</text>';
+  details=grid('Klasörler',folders.map((x,i)=>button('g'+i,x,(labels[x]||'C#')+' · '+filesIn(i).length+' dosya')));
+ }else{
+  const unit=i=>mode==='g'?folderOf(nodes[i][0]):mode==='f'?nodes[i][0]:i;
+  const label=i=>mode==='g'?folders[i]:mode==='f'?leaf(i):symbol(i);
+  const tint=i=>color(mode==='g'?i:folderOf(mode==='f'?i:nodes[i][0]));
+  title=label(index);
+  desc=mode==='g'?'Assets/Kiyi/'+title:mode==='f'?'Assets/Kiyi/'+files[index]:'Assets/Kiyi/'+loc(index);
+  const sides=[new Map(),new Map()],rows=[[],[]];
+  for(const e of filtered){
+   const a=unit(e[0]),b=unit(e[1]);
+   if(a===b||a!==index&&b!==index)continue;
+   const side=+(a===index),other=side?b:a;
+   if(!sides[side].has(other))sides[side].set(other,[0,0]);
+   sides[side].get(other)[e[3]]++;
+   rows[side].push(e);
+  }
+  let max=0;
+  const sorted=sides.map(s=>[...s].sort((a,b)=>b[1][0]+b[1][1]-a[1][0]-a[1][1]));
+  max=Math.min(7,Math.max(3,...sorted.map(s=>s.length)));
+  height=max*70+55;
+  const mid=height/2+16;
+  cards+=card(current,480,mid,title,'Seçili',tint(index),235);
+  sorted.forEach((items,k)=>{
+   const x=k?805:155;
+   cards+='<text x="'+x+'" y="24" text-anchor="middle" class="meta">'+(k?'GİDEN':'GELEN')+' · '+items.length+'</text>';
+   items.slice(0,max).forEach(([i,[d,g]],j)=>{
+    const y=mid+(j-(Math.min(max,items.length)-1)/2)*70;
+    const c=d?mint:gold;
+    const curve=k?'M598 '+mid+' C640 '+mid+' 635 '+y+' 675 '+y:'M280 '+y+' C325 '+y+' 320 '+mid+' 357 '+mid;
+    paths+='<path d="'+curve+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-dasharray="'+(d?'none':'6 5')+'" marker-end="url(#arr)"/>';
+    cards+=card(mode+i,x,y,label(i),d+' doğrudan · '+g+' tahmini',tint(i),250);
+   });
+  });
+  desc+='  ·  '+(rows[0].length+rows[1].length)+' bağlantı';
+  if(sorted.some(s=>s.length>max))desc+='  ·  Şemada her yönde en yoğun 7 bağlantı gösterilir.';
+  if(mode==='g')details+=grid('Dosyalar',filesIn(index).map(f=>button('f'+f,leaf(f),symbolsIn(f).length+' sembol')));
+  if(mode==='f')details+=grid('Semboller',symbolsIn(index).map(i=>button('s'+i,symbol(i),'Satır '+nodes[i][1])));
+  if(mode==='s')details+=grid('Kaynak dosya',[button('f'+nodes[index][0],loc(index))]);
+  rows.forEach((list,k)=>details+=grid(k?'Giden bağlantılar':'Gelen bağlantılar',list.map(([a,b,call,guess,line])=>
+   button('s'+(k?b:a),symbol(a)+' → '+symbol(b),leaf(nodes[a][0])+' · '+line+' → '+leaf(nodes[b][0])+' · '+(call?'Çağrı':'Başvuru')+(guess?' · Tahmini':''),guess?'guess':''))));
+ }
+ $('heading').textContent=title;$('subtitle').textContent=desc;
+ $('diagram').innerHTML='<svg viewBox="0 0 960 '+height+'" aria-label="Bağlantı şeması"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#d3e6eb"/></marker></defs>'+paths+cards+'</svg><div class="legend"><b>━ Doğrudan bağlantı içerir</b><b>┄ Yalnızca tahmini</b></div>';
+ $('details').innerHTML=details;
+}
+function go(id,push=true){
+ if(id===current)return;
+ if(push)trail.push(current);
+ current=id;render();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const item=e.target.closest('[data-id]');if(item)go(item.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.target.matches('g[role]')&&['Enter',' '].includes(e.key)){e.preventDefault();go(e.target.dataset.id)}});
+$('query').oninput=tree;$('infer').onchange=render;$('kind').onchange=render;
+$('home').onclick=()=>go('home');$('back').onclick=()=>{if(trail.length)go(trail.pop(),false)};
+$('stats').innerHTML=[[files.length,'dosya'],[nodes.length,'sembol'],[links.length,'bağlantı']].map(([n,t])=>'<span><strong>'+n+'</strong> '+t+'</span>').join('');
+$('foot').textContent='Graphify '+version+' · C# sözdizimi ağacı. Yalnızca proje içi çağrılar ve başvurular sayılır. '+links.filter(e=>e[3]).length+' bağlantı tahminidir. Klasör ve dosya görünümleri kendi içlerindeki bağlantıları gizler. Kısmi sınıflar tanımlandıkları her dosyada görünür. Çalışma anındaki davranış farklı olabilir.';
+render();
+</script></html>

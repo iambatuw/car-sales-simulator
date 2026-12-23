@@ -96,7 +96,7 @@ namespace Kiyi
             model.SetDirt(c.dirt/100f);
             studio.clearFlags=CameraClearFlags.SolidColor;
             studio.backgroundColor=Palette.Hex("60778B");
-            studio.fieldOfView=27;
+            studio.fieldOfView=34;
             var target=mount.position+Vector3.up*(model.Height*.44f);
             studio.transform.position=target+new Vector3(1.12f,.48f,1.04f)*model.Length*.86f;
             studio.transform.LookAt(target);

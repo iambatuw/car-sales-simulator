@@ -4,6 +4,7 @@ namespace Kiyi
 {
     public enum Job { Wash, Repair, Tune, Paint }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class Property
     {
         public readonly string name, area;

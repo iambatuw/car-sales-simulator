@@ -130,6 +130,8 @@ namespace Kiyi
         string HudObjective()
         {
             if(route>=0) return "Turkuaz rotayı takip et.\nHedefi değiştirmek için M tuşuna bas.";
+            if((TownMap.Centre(TownMap.Market)-Position).sqrMagnitude<400 && Game.MarketOpen && !Driving)
+                return "Satıcıya yaklaş veya E ile\ntüm pazar ilanlarına göz at.";
             if(Driving) return "M ile bir hedef seç.\nF ile araçtan in.";
             if(Game.cars.Count==0) return "Ofis bilgisayarından satılık\naraçlara göz at.";
             if(Game.sold==0 && Game.Customers>0) return "Sıranın başındaki müşteriye\nyaklaş ve E ile konuş.";
@@ -142,7 +144,7 @@ namespace Kiyi
             if(Game.MarketOpen && Game.cars.Count<Game.Capacity) return "Oto pazarı bugün açık.\nM ile pazara rota çiz.";
             if(Game.activeShop<2 && Game.cash>=Property.All[Game.activeShop+1].price)
                 return "Daha büyük bir galeriye taşınmak\niçin M ile haritayı aç.";
-            if(Game.Customers>0) return "Galeride müşteriler bekliyor.\nSıradaki kişiyle E ile konuş.";
+            if(Game.Customers>0) return "Galeride müşteriler bekliyor.\nE ile sıradaki müşteriyle konuş.";
             if(!Game.ShowroomOpen) return "Galeri 08.00’de açılıyor.\nOfisten yeni güne geçebilirsin.";
             return "Stokunu TAB ile kontrol et.\nYeni araçlar için ofise uğra.";
         }

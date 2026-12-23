@@ -60,7 +60,7 @@ namespace Kiyi
             ui.Txt(left,Money(buying?Game.cash:c.cost),310,424,244,42,26,White,Bold);
             ui.Txt(left,c.certified?"Onaylı ekspertiz belgesi var":buying?"Hasar kaydı   •   "+Money(c.claim):
                 "Ekspertiz belgesi yok",22,473,532,28,17,c.certified?Aqua:Muted);
-            bool cert=!buying&&!c.certified;
+            bool cert=!buying&&!c.certified&&(!selling||!b.wantsReport);
             ui.Btn(left,"Raporu incele",22,510,cert?220:532,48,()=>
             {
                 reportFrom=ScreenMode;
@@ -258,5 +258,3 @@ namespace Kiyi
         }
     }
 }
-
-

@@ -28,6 +28,7 @@ namespace Kiyi
         }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class Catalog
     {
         public static readonly Model[] Models = {
@@ -59,4 +60,3 @@ namespace Kiyi
         public static int Round(double amount) => (int)Math.Round(amount/100) * 100;
     }
 }
-

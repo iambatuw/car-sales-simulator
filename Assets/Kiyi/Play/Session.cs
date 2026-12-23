@@ -31,6 +31,7 @@ namespace Kiyi
         Business pending;
         float music,fx,sensitivity,clockRemainder,autoSave;
         float hintTime,ignoreLook;
+        bool warningToast;
         int quality;
         RectTransform layer,toast;
         DisplayCar driving;
@@ -177,6 +178,7 @@ namespace Kiyi
         {
             if(ScreenMode==Page.PaintShop && page!=Page.PaintShop) Sites.Build(Game.activeShop,Game);
             if(page==Page.PaintShop && ScreenMode!=page) InitDecor();
+            if(page!=Page.Walk && toast && hintTime>0 && !warningToast) toast.gameObject.SetActive(false);
             ScreenMode=page;
             ignoreLook=.11f;
             if(page==Page.Walk)
@@ -185,7 +187,13 @@ namespace Kiyi
                 if(driving==null) FootCamera();
                 else Follow(1);
             }
-            if(page==Page.Title) { foreach(var person in Actors.people) person.model.gameObject.SetActive(false); Sun.Set(14.4f); CityArt.SetNight(0); TitleCamera(); }
+            if(page==Page.Title)
+            {
+                foreach(var person in Actors.people) person.model.gameObject.SetActive(false);
+                Sun.Set(14.4f);
+                CityArt.SetNight(0);
+                TitleCamera();
+            }
             LockCursor();
             Draw();
         }
@@ -341,6 +349,7 @@ namespace Kiyi
             ui.Fill(toast,0,7,4,35,warn?Palette.Sun:Palette.Aqua,1,2);
             ui.Icon(toast,warn?Symbol.Bolt:Symbol.Check,14,13,23,warn?Palette.Sun:Palette.Aqua);
             ui.Txt(toast,value,48,0,w-61,49,18,Palette.White,TypeFace.Bold,TextAnchor.MiddleCenter);
+            warningToast=warn;
             hintTime=warn?4.5f:3.35f;
         }
     }

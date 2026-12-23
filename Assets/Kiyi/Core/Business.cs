@@ -5,6 +5,7 @@ using System.Globalization;
 namespace Kiyi
 {
     [Serializable]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed partial class Business
     {
         public const int ReportFee = 3500;
